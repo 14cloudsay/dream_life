@@ -1,0 +1,1595 @@
+{
+"careers": [
+{
+"no": 1,
+"n": "Convenience Store Career",
+"t": [
+[
+"Store Trainee",
+10000
+],
+[
+"Store Crew Member",
+11000
+],
+[
+"Senior Store Crew",
+12500
+],
+[
+"Shift Leader",
+14000
+],
+[
+"Assistant Store Manager",
+17000
+],
+[
+"Store Manager",
+21000
+],
+[
+"Senior Store Manager",
+25000
+],
+[
+"District Manager",
+35000
+],
+[
+"Regional Manager",
+50000
+],
+[
+"Convenience Store Director",
+75000
+]
+],
+"place": "7-Eleven / Convenience Store",
+"want": [
+"Customer Service",
+"Communication",
+"Cash Handling",
+"Inventory Management",
+"Leadership",
+"Business Management"
+]
+},
+{
+"no": 2,
+"n": "Cafe Career",
+"t": [
+[
+"Cafe Trainee",
+10000
+],
+[
+"Junior Barista",
+11000
+],
+[
+"Barista",
+13000
+],
+[
+"Senior Barista",
+15000
+],
+[
+"Head Barista",
+18000
+],
+[
+"Cafe Supervisor",
+22000
+],
+[
+"Assistant Cafe Manager",
+26000
+],
+[
+"Cafe Manager",
+32000
+],
+[
+"Regional Cafe Manager",
+45000
+],
+[
+"Cafe Brand Director",
+70000
+]
+],
+"place": "Cafe",
+"want": [
+"Coffee Making",
+"Customer Service",
+"Communication",
+"Creativity",
+"Time Management",
+"Leadership",
+"Business Management"
+]
+},
+{
+"no": 3,
+"n": "Restaurant & Chef Career",
+"t": [
+[
+"Kitchen Trainee",
+10000
+],
+[
+"Kitchen Assistant",
+11000
+],
+[
+"Junior Cook",
+13000
+],
+[
+"Cook",
+15000
+],
+[
+"Chef",
+19000
+],
+[
+"Senior Chef",
+24000
+],
+[
+"Head Chef",
+30000
+],
+[
+"Executive Chef",
+40000
+],
+[
+"Restaurant Director",
+55000
+],
+[
+"Culinary Brand Director",
+85000
+]
+],
+"place": "Restaurant",
+"want": [
+"Cooking",
+"Food Preparation",
+"Creativity",
+"Food Safety",
+"Time Management",
+"Kitchen Management",
+"Leadership"
+]
+},
+{
+"no": 4,
+"n": "Doctor Career",
+"t": [
+[
+"Medical Student",
+5000
+],
+[
+"Medical Intern",
+15000
+],
+[
+"Resident Doctor",
+25000
+],
+[
+"General Practitioner",
+40000
+],
+[
+"Junior Specialist",
+50000
+],
+[
+"Specialist Doctor",
+65000
+],
+[
+"Senior Specialist",
+85000
+],
+[
+"Department Chief",
+110000
+],
+[
+"Medical Director",
+140000
+],
+[
+"Hospital Director",
+180000
+]
+],
+"place": "Hospital",
+"want": [
+"Medical Knowledge",
+"Biology",
+"Chemistry",
+"Critical Thinking",
+"Communication",
+"Patient Care",
+"Leadership"
+]
+},
+{
+"no": 5,
+"n": "Nurse Career",
+"t": [
+[
+"Nursing Student",
+5000
+],
+[
+"Nursing Trainee",
+12000
+],
+[
+"Registered Nurse",
+18000
+],
+[
+"Junior Nurse",
+22000
+],
+[
+"Senior Nurse",
+27000
+],
+[
+"Charge Nurse",
+32000
+],
+[
+"Nurse Supervisor",
+40000
+],
+[
+"Head Nurse",
+50000
+],
+[
+"Nursing Director",
+70000
+],
+[
+"Chief Nursing Officer",
+95000
+]
+],
+"place": "Hospital",
+"want": [
+"Nursing Knowledge",
+"Patient Care",
+"First Aid",
+"Communication",
+"Medical Knowledge",
+"Leadership"
+]
+},
+{
+"no": 6,
+"n": "Pharmacist Career",
+"t": [
+[
+"Pharmacy Student",
+5000
+],
+[
+"Pharmacy Intern",
+12000
+],
+[
+"Junior Pharmacist",
+20000
+],
+[
+"Pharmacist",
+25000
+],
+[
+"Senior Pharmacist",
+32000
+],
+[
+"Clinical Pharmacist",
+42000
+],
+[
+"Pharmacy Supervisor",
+50000
+],
+[
+"Pharmacy Manager",
+60000
+],
+[
+"Chief Pharmacist",
+75000
+],
+[
+"Pharmacy Director",
+100000
+]
+],
+"place": "Hospital / Pharmacy",
+"want": [
+"Chemistry",
+"Biology",
+"Medical Knowledge",
+"Medication Knowledge",
+"Accuracy",
+"Communication",
+"Management"
+]
+},
+{
+"no": 7,
+"n": "School Teacher Career",
+"t": [
+[
+"Education Student",
+5000
+],
+[
+"Student Teacher",
+10000
+],
+[
+"Assistant Teacher",
+14000
+],
+[
+"Junior Teacher",
+17000
+],
+[
+"Teacher",
+22000
+],
+[
+"Senior Teacher",
+28000
+],
+[
+"Head of Department",
+35000
+],
+[
+"Academic Supervisor",
+42000
+],
+[
+"Vice Principal",
+50000
+],
+[
+"School Principal",
+65000
+]
+],
+"place": "School",
+"want": [
+"Teaching",
+"Communication",
+"Knowledge",
+"Creativity",
+"Classroom Management",
+"Leadership"
+]
+},
+{
+"no": 8,
+"n": "Police Career",
+"t": [
+[
+"Police Cadet",
+10000
+],
+[
+"Police Constable",
+15000
+],
+[
+"Senior Police Constable",
+18000
+],
+[
+"Police Sergeant",
+22000
+],
+[
+"Police Lieutenant",
+28000
+],
+[
+"Police Captain",
+35000
+],
+[
+"Police Inspector",
+45000
+],
+[
+"Senior Police Inspector",
+55000
+],
+[
+"Deputy Police Chief",
+70000
+],
+[
+"Police Station Chief",
+90000
+]
+],
+"place": "Police Station",
+"want": [
+"Physical Fitness",
+"Discipline",
+"Communication",
+"Critical Thinking",
+"Investigation",
+"Leadership"
+]
+},
+{
+"no": 9,
+"n": "Office Administration Career",
+"t": [
+[
+"Office Intern",
+10000
+],
+[
+"Junior Office Assistant",
+12000
+],
+[
+"Administrative Assistant",
+14000
+],
+[
+"Administrative Officer",
+17000
+],
+[
+"Senior Administrative Officer",
+21000
+],
+[
+"Team Supervisor",
+27000
+],
+[
+"Assistant Department Manager",
+33000
+],
+[
+"Department Manager",
+42000
+],
+[
+"General Manager",
+60000
+],
+[
+"Managing Director",
+90000
+]
+],
+"place": "Office Building",
+"want": [
+"Computer Skills",
+"Communication",
+"Organization",
+"Time Management",
+"Problem Solving",
+"Leadership"
+]
+},
+{
+"no": 10,
+"n": "Accounting Career",
+"t": [
+[
+"Accounting Intern",
+10000
+],
+[
+"Junior Accounting Assistant",
+12000
+],
+[
+"Accounting Assistant",
+15000
+],
+[
+"Junior Accountant",
+18000
+],
+[
+"Accountant",
+23000
+],
+[
+"Senior Accountant",
+30000
+],
+[
+"Accounting Supervisor",
+38000
+],
+[
+"Accounting Manager",
+50000
+],
+[
+"Finance Director",
+70000
+],
+[
+"Chief Financial Officer (CFO)",
+100000
+]
+],
+"place": "Office Building",
+"want": [
+"Mathematics",
+"Accounting",
+"Financial Analysis",
+"Computer Skills",
+"Accuracy",
+"Business Management"
+]
+},
+{
+"no": 11,
+"n": "Marketing Career",
+"t": [
+[
+"Marketing Intern",
+10000
+],
+[
+"Marketing Assistant",
+13000
+],
+[
+"Junior Marketing Officer",
+16000
+],
+[
+"Marketing Officer",
+20000
+],
+[
+"Marketing Specialist",
+27000
+],
+[
+"Senior Marketing Specialist",
+35000
+],
+[
+"Marketing Supervisor",
+43000
+],
+[
+"Marketing Manager",
+55000
+],
+[
+"Marketing Director",
+75000
+],
+[
+"Chief Marketing Officer (CMO)",
+110000
+]
+],
+"place": "Office Building",
+"want": [
+"Creativity",
+"Communication",
+"Marketing",
+"Social Media",
+"Advertising",
+"Business Strategy",
+"Leadership"
+]
+},
+{
+"no": 12,
+"n": "Programming Career",
+"t": [
+[
+"Programming Intern",
+12000
+],
+[
+"Junior Developer",
+18000
+],
+[
+"Software Developer",
+25000
+],
+[
+"Mid-Level Developer",
+35000
+],
+[
+"Senior Developer",
+45000
+],
+[
+"Lead Developer",
+55000
+],
+[
+"Tech Lead",
+70000
+],
+[
+"Software Architect",
+90000
+],
+[
+"Technology Director",
+120000
+],
+[
+"Chief Technology Officer (CTO)",
+160000
+]
+],
+"place": "Office Building / Technology Company",
+"want": [
+"Programming",
+"Mathematics",
+"Logic",
+"Problem Solving",
+"Computer Science",
+"Project Management",
+"Leadership"
+]
+},
+{
+"no": 13,
+"n": "Human Resources Career",
+"t": [
+[
+"HR Intern",
+10000
+],
+[
+"HR Assistant",
+12000
+],
+[
+"Junior HR Officer",
+15000
+],
+[
+"HR Officer",
+19000
+],
+[
+"Senior HR Officer",
+25000
+],
+[
+"HR Supervisor",
+32000
+],
+[
+"Assistant HR Manager",
+40000
+],
+[
+"HR Manager",
+52000
+],
+[
+"HR Director",
+75000
+],
+[
+"Chief Human Resources Officer (CHRO)",
+105000
+]
+],
+"place": "Office Building",
+"want": [
+"Communication",
+"Psychology",
+"Organization",
+"Conflict Resolution",
+"Human Resources",
+"Leadership"
+]
+},
+{
+"no": 14,
+"n": "Shopping Mall Sales Career",
+"t": [
+[
+"Sales Trainee",
+10000
+],
+[
+"Junior Sales Associate",
+11000
+],
+[
+"Sales Associate",
+13000
+],
+[
+"Senior Sales Associate",
+15000
+],
+[
+"Sales Specialist",
+18000
+],
+[
+"Sales Supervisor",
+23000
+],
+[
+"Assistant Department Manager",
+28000
+],
+[
+"Department Manager",
+38000
+],
+[
+"Store Manager",
+50000
+],
+[
+"Retail Director",
+75000
+]
+],
+"place": "Shopping Mall",
+"want": [
+"Customer Service",
+"Communication",
+"Sales",
+"Negotiation",
+"Product Knowledge",
+"Leadership"
+]
+},
+{
+"no": 15,
+"n": "Fashion Career",
+"t": [
+[
+"Fashion Intern",
+10000
+],
+[
+"Fashion Assistant",
+13000
+],
+[
+"Junior Stylist",
+16000
+],
+[
+"Fashion Stylist",
+20000
+],
+[
+"Senior Stylist",
+27000
+],
+[
+"Fashion Consultant",
+35000
+],
+[
+"Senior Fashion Consultant",
+45000
+],
+[
+"Fashion Supervisor",
+55000
+],
+[
+"Fashion Director",
+75000
+],
+[
+"Creative Fashion Director",
+110000
+]
+],
+"place": "Fashion Studio / Shopping Mall",
+"want": [
+"Fashion Knowledge",
+"Creativity",
+"Styling",
+"Art",
+"Communication",
+"Trend Analysis",
+"Leadership"
+]
+},
+{
+"no": 16,
+"n": "Apartment & Property Management Career",
+"t": [
+[
+"Property Management Intern",
+10000
+],
+[
+"Reception Trainee",
+11000
+],
+[
+"Receptionist",
+13000
+],
+[
+"Senior Receptionist",
+16000
+],
+[
+"Front Office Supervisor",
+20000
+],
+[
+"Assistant Property Manager",
+25000
+],
+[
+"Property Manager",
+32000
+],
+[
+"Senior Property Manager",
+42000
+],
+[
+"Regional Property Manager",
+60000
+],
+[
+"Property Management Director",
+85000
+]
+],
+"place": "Apartment / Dormitory",
+"want": [
+"Communication",
+"Customer Service",
+"Organization",
+"Property Management",
+"Financial Management",
+"Leadership"
+]
+},
+{
+"no": 17,
+"n": "Housekeeping Career",
+"t": [
+[
+"Housekeeping Trainee",
+10000
+],
+[
+"Junior Housekeeper",
+11000
+],
+[
+"Housekeeper",
+12000
+],
+[
+"Senior Housekeeper",
+14000
+],
+[
+"Housekeeping Team Leader",
+17000
+],
+[
+"Housekeeping Supervisor",
+21000
+],
+[
+"Assistant Housekeeping Manager",
+26000
+],
+[
+"Housekeeping Manager",
+33000
+],
+[
+"Property Operations Manager",
+45000
+],
+[
+"Director of Property Operations",
+65000
+]
+],
+"place": "Apartment / Hotel / Property",
+"want": [
+"Cleaning",
+"Organization",
+"Time Management",
+"Attention to Detail",
+"Teamwork",
+"Leadership"
+]
+},
+{
+"no": 18,
+"n": "Gas Station Career",
+"t": [
+[
+"Station Trainee",
+10000
+],
+[
+"Pump Attendant",
+11000
+],
+[
+"Senior Pump Attendant",
+13000
+],
+[
+"Shift Leader",
+15000
+],
+[
+"Shift Supervisor",
+18000
+],
+[
+"Assistant Station Manager",
+22000
+],
+[
+"Station Manager",
+28000
+],
+[
+"Senior Station Manager",
+35000
+],
+[
+"Area Manager",
+48000
+],
+[
+"Regional Fuel Operations Director",
+70000
+]
+],
+"place": "Gas Station",
+"want": [
+"Customer Service",
+"Cash Handling",
+"Safety",
+"Equipment Operation",
+"Inventory Management",
+"Leadership"
+]
+},
+{
+"no": 19,
+"n": "Mechanic Career",
+"t": [
+[
+"Mechanic Apprentice",
+10000
+],
+[
+"Junior Mechanic",
+12000
+],
+[
+"Mechanic Assistant",
+14000
+],
+[
+"Mechanic",
+18000
+],
+[
+"Senior Mechanic",
+24000
+],
+[
+"Automotive Specialist",
+32000
+],
+[
+"Workshop Supervisor",
+40000
+],
+[
+"Chief Mechanic",
+48000
+],
+[
+"Workshop Manager",
+60000
+],
+[
+"Automotive Service Director",
+85000
+]
+],
+"place": "Automotive Workshop / Garage",
+"want": [
+"Mechanical Knowledge",
+"Repair",
+"Problem Solving",
+"Technical Skills",
+"Safety",
+"Workshop Management"
+]
+},
+{
+"no": 20,
+"n": "Farming Career",
+"t": [
+[
+"Farm Trainee",
+8000
+],
+[
+"Farm Assistant",
+9000
+],
+[
+"Farm Worker",
+10000
+],
+[
+"Junior Farmer",
+12000
+],
+[
+"Farmer",
+15000
+],
+[
+"Senior Farmer",
+19000
+],
+[
+"Farm Supervisor",
+24000
+],
+[
+"Farm Manager",
+32000
+],
+[
+"Agricultural Business Owner",
+45000
+],
+[
+"Agricultural Enterprise Director",
+70000
+]
+],
+"place": "Farm / Rice Field",
+"want": [
+"Farming",
+"Gardening",
+"Plant Knowledge",
+"Animal Care",
+"Resource Management",
+"Business Management"
+]
+},
+{
+"no": 21,
+"n": "Gardening & Landscaping Career",
+"t": [
+[
+"Gardening Trainee",
+9000
+],
+[
+"Garden Assistant",
+10000
+],
+[
+"Gardener",
+12000
+],
+[
+"Senior Gardener",
+15000
+],
+[
+"Landscape Assistant",
+18000
+],
+[
+"Landscape Designer",
+24000
+],
+[
+"Senior Landscape Designer",
+32000
+],
+[
+"Landscape Supervisor",
+40000
+],
+[
+"Landscape Manager",
+52000
+],
+[
+"Landscape Director",
+75000
+]
+],
+"place": "Public Park / Garden",
+"want": [
+"Gardening",
+"Plant Knowledge",
+"Creativity",
+"Design",
+"Landscaping",
+"Project Management"
+]
+},
+{
+"no": 22,
+"n": "Market Vendor Career",
+"t": [
+[
+"Market Assistant",
+8000
+],
+[
+"Junior Market Seller",
+9000
+],
+[
+"Market Seller",
+11000
+],
+[
+"Senior Market Seller",
+13000
+],
+[
+"Stall Supervisor",
+16000
+],
+[
+"Stall Owner",
+20000
+],
+[
+"Popular Stall Owner",
+27000
+],
+[
+"Market Shop Owner",
+35000
+],
+[
+"Wholesale Trader",
+50000
+],
+[
+"Market Business Director",
+75000
+]
+],
+"place": "Fresh Market",
+"want": [
+"Sales",
+"Negotiation",
+"Customer Service",
+"Food Knowledge",
+"Accounting",
+"Business Management"
+]
+},
+{
+"no": 23,
+"n": "Writer Career",
+"t": [
+[
+"Beginner Writer",
+8000
+],
+[
+"Writing Assistant",
+10000
+],
+[
+"Freelance Writer",
+13000
+],
+[
+"Professional Writer",
+18000
+],
+[
+"Published Author",
+23000
+],
+[
+"Recognized Author",
+30000
+],
+[
+"Bestselling Author",
+40000
+],
+[
+"Award-Winning Author",
+55000
+],
+[
+"Famous Author",
+75000
+],
+[
+"Literary Icon",
+100000
+]
+],
+"place": "Home / Publishing Company",
+"want": [
+"Writing",
+"Creativity",
+"Reading",
+"Communication",
+"Research",
+"Storytelling"
+]
+},
+{
+"no": 24,
+"n": "Graphic Designer Career",
+"t": [
+[
+"Design Intern",
+10000
+],
+[
+"Junior Graphic Designer",
+14000
+],
+[
+"Graphic Designer",
+18000
+],
+[
+"Mid-Level Designer",
+25000
+],
+[
+"Senior Graphic Designer",
+32000
+],
+[
+"Design Specialist",
+40000
+],
+[
+"Art Supervisor",
+48000
+],
+[
+"Art Director",
+60000
+],
+[
+"Creative Director",
+80000
+],
+[
+"Chief Creative Officer (CCO)",
+110000
+]
+],
+"place": "Design Studio / Office",
+"want": [
+"Graphic Design",
+"Creativity",
+"Drawing",
+"Digital Art",
+"Color Theory",
+"Communication",
+"Leadership"
+]
+},
+{
+"no": 25,
+"n": "Content Creator Career",
+"t": [
+[
+"Beginner Creator",
+0
+],
+[
+"Content Assistant",
+5000
+],
+[
+"Content Creator",
+8000
+],
+[
+"Growing Influencer",
+12000
+],
+[
+"Popular Influencer",
+20000
+],
+[
+"Brand Ambassador",
+30000
+],
+[
+"Celebrity Influencer",
+45000
+],
+[
+"Media Personality",
+60000
+],
+[
+"Superstar Creator",
+85000
+],
+[
+"Digital Media Icon",
+120000
+]
+],
+"place": "Home / Social Media Studio",
+"want": [
+"Creativity",
+"Photography",
+"Video Editing",
+"Communication",
+"Social Media",
+"Marketing",
+"Personal Branding"
+]
+},
+{
+"no": 26,
+"n": "Online Business Career",
+"t": [
+[
+"Small Online Seller",
+0
+],
+[
+"Online Store Assistant",
+5000
+],
+[
+"Independent Online Seller",
+10000
+],
+[
+"Growing Online Store Owner",
+15000
+],
+[
+"Successful Online Entrepreneur",
+25000
+],
+[
+"Brand Owner",
+35000
+],
+[
+"Established Business Owner",
+50000
+],
+[
+"Multi-Brand Entrepreneur",
+70000
+],
+[
+"Business Executive",
+100000
+],
+[
+"Business Tycoon",
+150000
+]
+],
+"place": "Home / Online Store",
+"want": [
+"Business Management",
+"Marketing",
+"Accounting",
+"Negotiation",
+"Customer Service",
+"Financial Planning"
+]
+},
+{
+"no": 27,
+"n": "Fitness Career",
+"t": [
+[
+"Fitness Trainee",
+10000
+],
+[
+"Fitness Assistant",
+12000
+],
+[
+"Junior Fitness Trainer",
+15000
+],
+[
+"Personal Trainer",
+20000
+],
+[
+"Senior Personal Trainer",
+27000
+],
+[
+"Specialist Fitness Trainer",
+35000
+],
+[
+"Head Trainer",
+42000
+],
+[
+"Fitness Supervisor",
+50000
+],
+[
+"Fitness Manager",
+65000
+],
+[
+"Fitness Center Director",
+90000
+]
+],
+"place": "Public Park / Fitness Center",
+"want": [
+"Physical Fitness",
+"Exercise Knowledge",
+"Communication",
+"Coaching",
+"Health Knowledge",
+"Leadership"
+]
+},
+{
+"no": 28,
+"n": "Temple & Community Service Career",
+"t": [
+[
+"Community Volunteer",
+0
+],
+[
+"Temple Assistant",
+5000
+],
+[
+"Community Service Assistant",
+8000
+],
+[
+"Community Service Officer",
+12000
+],
+[
+"Senior Community Officer",
+16000
+],
+[
+"Community Program Coordinator",
+20000
+],
+[
+"Community Supervisor",
+27000
+],
+[
+"Community Manager",
+35000
+],
+[
+"Community Service Director",
+45000
+],
+[
+"Community Development Director",
+60000
+]
+],
+"place": "Thai Temple / Community Center",
+"want": [
+"Communication",
+"Organization",
+"Empathy",
+"Community Development",
+"Event Planning",
+"Leadership"
+]
+}
+],
+"skills": [
+"Communication",
+"Customer Service",
+"Leadership",
+"Creativity",
+"Mathematics",
+"Computer Skills",
+"Cooking",
+"Coffee Making",
+"Medical Knowledge",
+"Nursing Knowledge",
+"Chemistry",
+"Biology",
+"Teaching",
+"Physical Fitness",
+"Investigation",
+"Accounting",
+"Financial Management",
+"Marketing",
+"Programming",
+"Human Resources",
+"Fashion Knowledge",
+"Styling",
+"Property Management",
+"Cleaning",
+"Mechanical Knowledge",
+"Farming",
+"Gardening",
+"Writing",
+"Graphic Design",
+"Photography",
+"Video Editing",
+"Social Media",
+"Business Management",
+"Negotiation",
+"Time Management",
+"Problem Solving",
+"Organization",
+"Research",
+"Sales",
+"Teamwork"
+]
+}
