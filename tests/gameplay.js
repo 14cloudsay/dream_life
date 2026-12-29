@@ -7,7 +7,7 @@ ok('new game starts',await p.evaluate(()=>view=='play'&&!!$('wt')));await p.scre
 const E=(f,a)=>p.evaluate(f,a);
 // clock
 let m=await E(()=>S.min);await p.waitForTimeout(3000);let m2=await E(()=>S.min);ok('1x runs',m2-m>1.5&&m2-m<4.5,m2-m);
-await p.click('[data-sp="12"]');m=await E(()=>S.min);await p.waitForTimeout(2000);m2=await E(()=>S.min);ok('12x runs',m2-m>12,m2-m);
+await p.click('[data-sp="4"]');await p.click('[data-sp="4"]');m=await E(()=>S.min);await p.waitForTimeout(2000);m2=await E(()=>S.min);ok('12x runs',m2-m>12,m2-m);
 await p.click('[data-sp="0"]');m=await E(()=>[S.min,NPC.map(n=>n.x)+'',CAR.map(n=>n.p)+'']+'');await p.waitForTimeout(1000);ok('pause freezes all',m==await E(()=>[S.min,NPC.map(n=>n.x)+'',CAR.map(n=>n.p)+'']+''));
 ok('paused act blocked',await E(()=>{const f=S.min;S.place='home';setRoom();act('กินข้าว');return S.min==f}));await p.click('[data-sp="1"]');
 // calendar
