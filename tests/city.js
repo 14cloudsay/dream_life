@@ -1,0 +1,11 @@
+// ผังเมือง: พิกัดถนน อาคาร และของเดิมต้องตรงกับ city-layout.json และทุกที่ยังเดินถึงกันได้
+const{chromium}=require('playwright'),fs=require('fs'),path=require('path');let bad=0;const ok=(n,c,x='')=>{console.log(c?'PASS':'FAIL',n,x);if(!c)bad++};
+const FILE=process.env.GAME||path.join(__dirname,'..','DREAM_LIFE.html'),REF=path.join(__dirname,'city-layout.json');
+(async()=>{const b=await chromium.launch(),p=await b.newPage({viewport:{width:393,height:740},deviceScaleFactor:2});p.on('pageerror',e=>{bad++;console.log('ERR',e.message)});await p.goto(require('url').pathToFileURL(FILE).href);await p.waitForTimeout(900);
+const L=await p.evaluate(()=>{const w=buildCity(),n=w.n;return{ground:w.G.join(','),blocked:[...w.B].join(''),things:w.S.filter(s=>s.x>=0&&s.y>=0&&s.x<n&&s.y<n).map(s=>[s.t,s.x,s.y,s.w,s.d].join()).sort()}});
+if(process.argv[2]=='save'){fs.writeFileSync(REF,JSON.stringify(L));console.log('saved');return b.close()}
+const R=JSON.parse(fs.readFileSync(REF)),cnt=a=>a.reduce((m,k)=>(m[k]=(m[k]||0)+1,m),{}),N=cnt(L.things),O=cnt(R.things);
+ok('ground and roads identical',L.ground==R.ground);const miss=Object.keys(O).filter(k=>(N[k]||0)<O[k]);ok('every original building and prop in place',!miss.length,miss.slice(0,5).join(' | '));ok('nothing unblocked',[...R.blocked].every((v,i)=>v=='0'||L.blocked[i]=='1'));
+const add=[...L.blocked].filter((v,i)=>v!=R.blocked[i]).length;ok('decorations added',add>100,add);
+const r=await p.evaluate(ref=>{const w=CITY,n=w.n,flood=B=>{const s=new Uint8Array(n*n),q=[[LOCS.park.door[0],LOCS.park.door[1]]];s[q[0][1]*n+q[0][0]]=1;while(q.length){const[x,y]=q.pop();for(const[a,b]of[[1,0],[-1,0],[0,1],[0,-1]]){const X=x+a,Y=y+b,i=Y*n+X;if(X<0||Y<0||X>=n||Y>=n||B[i]==1||s[i])continue;s[i]=1;q.push([X,Y])}}return s},A=flood([...ref].map(Number)),N=buildCity(),Z=flood(N.B);let cut=0;for(let i=0;i<n*n;i++)if(A[i]&&!Z[i]&&!N.B[i])cut++;const bad=[];for(const id in LOCS)if(!route(w,29.5,35.5,...doorOf(id)).length&&id!='park')bad.push(id);for(const id in PROPS)if(!PROPS[id].w&&!route(w,29.5,35.5,...propDoor(PROPS[id])).length)bad.push(id);return{cut,bad}},R.blocked);
+ok('no area cut off',!r.cut,r.cut);ok('all places and homes reachable',!r.bad.length,r.bad.join());console.log('BAD',bad);await b.close()})()

@@ -12,6 +12,7 @@ DREAM LIFE เกมจำลองชีวิตพิกเซลในเม
 
 - `node tests/menu.js` เมนูหลัก
 - `node tests/hud.js` หน้าเล่นบนจอหลายขนาด
+- `node tests/city.js` ผังเมืองเดิมไม่ขยับและทุกที่เดินถึงกัน
 - `node tests/gameplay.js` เวลา อากาศ และการเล่น
 - `node tests/old-save.js` เซฟเก่าและจอแนวนอน
 - `node tests/frame-time.js` ความเร็วการวาด
