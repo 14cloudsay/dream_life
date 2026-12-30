@@ -5,7 +5,7 @@ import CAT from './catalog.json';
 
 // ---- ตัวเลขชุดเดียวกับในเกม (tests/online.js เทียบให้ทุกครั้งว่าตรงกัน)
 const BLDP = [0, 1500, 5500, 19000, 78000, 270000], UPGP = [0, 0, 4800, 15000, 64000, 205000];
-const BDAY = [0, 1, 1, 2, 3, 4], UDAY = [0, 0, 1, 1, 2, 3], DAY_MS = 180000;
+const BDAY = [0, 1, 1, 2, 3, 4], UDAY = [0, 0, 1, 1, 2, 3], DAY_MS = 180000, CLK_R = 2.4; // CLK_R = นาทีในเกมต่อ 1 วินาทีจริง (1 รอบวัน = 1 สัปดาห์ในเกม = 10 นาทีจริง)
 const HFP = { '4x4': [4, 4], '3x5': [3, 5], '6x5': [6, 5], '7x6': [7, 6] };
 const r100 = x => Math.round(x / 100) * 100, fpK = (w, d) => w * d >= 42 ? 1.3 : w * d >= 30 ? 1 : .8;
 const bldC = (f, l) => r100(BLDP[l] * fpK(...f)), upC = (f, l) => r100(UPGP[l] * fpK(...f));
@@ -46,7 +46,7 @@ function okLook(L) {
 export class City extends DurableObject {
   constructor(ctx, env) {
     super(ctx, env);
-    this.sql = ctx.storage.sql; this.day = +env.DAY_MS || DAY_MS; this.rl = new Map(); this.asks = new Map(); this.chat = []; this.joins = new Map();
+    this.sql = ctx.storage.sql; this.day = +env.DAY_MS || DAY_MS; this.cr = +env.CLK_R || CLK_R; this.rl = new Map(); this.asks = new Map(); this.chat = []; this.joins = new Map();
     ctx.blockConcurrencyWhile(async () => {
       this.sql.exec(`
 CREATE TABLE IF NOT EXISTS users(u INTEGER PRIMARY KEY,th TEXT UNIQUE,n TEXT UNIQUE COLLATE NOCASE,look TEXT,st INTEGER,ad INTEGER,vm REAL,vt INTEGER,pend REAL DEFAULT 0,home TEXT,save TEXT,rev INTEGER DEFAULT 0,pr TEXT,mute INTEGER DEFAULT 0,cl INTEGER DEFAULT 0,seen INTEGER,made INTEGER);
@@ -59,10 +59,17 @@ CREATE TABLE IF NOT EXISTS reports(id INTEGER PRIMARY KEY,a INTEGER,b INTEGER,wh
 CREATE TABLE IF NOT EXISTS dms(id INTEGER PRIMARY KEY,a INTEGER,b INTEGER,t TEXT,ts INTEGER,rd INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS pass(i TEXT,u INTEGER,z INTEGER,PRIMARY KEY(i,u));
 CREATE TABLE IF NOT EXISTS tips(a INTEGER,i TEXT,day INTEGER,n INTEGER,PRIMARY KEY(a,i,day));
-CREATE TABLE IF NOT EXISTS evs(id INTEGER PRIMARY KEY,u INTEGER,k TEXT,at TEXT,n TEXT,acc TEXT,a INTEGER,z INTEGER);`);
+CREATE TABLE IF NOT EXISTS evs(id INTEGER PRIMARY KEY,u INTEGER,k TEXT,at TEXT,n TEXT,acc TEXT,a INTEGER,z INTEGER);
+CREATE TABLE IF NOT EXISTS clk(id INTEGER PRIMARY KEY CHECK(id=1),g REAL,t INTEGER,s INTEGER,w INTEGER);`);
+      this.sql.exec('INSERT OR IGNORE INTO clk VALUES(1,420,0,0,?)', 1 + Math.random() * 1e6 | 0);
+      // ถ้าเซิร์ฟเวอร์ดับตอนนาฬิกาเดินอยู่ ให้เดินต่อจากครั้งล่าสุดที่บันทึกไว้
+      const c = this.one('SELECT * FROM clk'); if (c.t && !this.ctx.getWebSockets().length) this.sql.exec('UPDATE clk SET g=?,t=0', c.g + Math.max(0, c.s - c.t) / 1000 * this.cr);
     });
     ctx.setWebSocketAutoResponse(new WebSocketRequestResponsePair('p', 'q'));
   }
+  // นาฬิกาเมือง: g นาทีในเกมสะสม ณ เวลาจริง t (t=0 คือหยุด) เดินเฉพาะตอนมีคนอยู่ในเมือง
+  now() { const c = this.one('SELECT * FROM clk'); return c.t ? c.g + (Date.now() - c.t) / 1000 * this.cr : c.g; }
+  tickOn(on) { const c = this.one('SELECT * FROM clk'), t = Date.now(); if (on && !c.t) this.sql.exec('UPDATE clk SET t=?,s=?', t, t); else if (!on && c.t) this.sql.exec('UPDATE clk SET g=?,t=0', this.now()); else if (c.t) this.sql.exec('UPDATE clk SET s=?', t); }
   one(q, ...a) { return this.sql.exec(q, ...a).toArray()[0]; }
   all(q, ...a) { return this.sql.exec(q, ...a).toArray(); }
   at(ws) { return ws.deserializeAttachment() || {}; }
@@ -138,6 +145,7 @@ CREATE TABLE IF NOT EXISTS evs(id INTEGER PRIMARY KEY,u INTEGER,k TEXT,at TEXT,n
     try {
       if (m.t == 'hi') return await this.hi(ws, m);
       if (!a.u || a.off) return ws.close(4003, 'ยังไม่ได้เข้าสู่ระบบ');
+      if (m.t == 'clk') return this.send(ws, { t: 'clk', g: this.now(), r: this.cr });
       if (m.t == 'mv') return this.move(ws, a, m);
       if (m.t == 'who') return this.send(ws, { t: 'prof', L: (Array.isArray(m.u) ? m.u : []).filter(INT).slice(0, 40).map(u => this.prof(u)).filter(Boolean) });
       if (m.t == 'me') return this.setMe(ws, a, m);
@@ -155,18 +163,18 @@ CREATE TABLE IF NOT EXISTS evs(id INTEGER PRIMARY KEY,u INTEGER,k TEXT,at TEXT,n
   async hi(ws, m) {
     const me = await this.auth(m.tok), sid = rnd(12), o = this.sockOf(me.u);
     if (o && o[0] != ws) { this.put(o[0], { ...o[1], off: 1 }); this.send(o[0], { t: 'bye', e: 'บัญชีนี้เปิดอยู่บนเครื่องอื่นแล้ว' }); o[0].close(4001, 'เครื่องอื่น'); this.cast({ t: 'out', u: me.u }, a => a.u != me.u); }
-    const a = { u: me.u, n: me.n, sid, p: '', f: 1, x: 0, y: 0, d: 'down', path: [], s: 4, t: Date.now(), v: 1 }; this.put(ws, a); this.sql.exec('UPDATE users SET seen=? WHERE u=?', Date.now(), me.u); this.done();
-    this.send(ws, { t: 'world', now: Date.now(), sid, u: me.u, n: me.n, rev: me.rev, cl: me.cl, vm: me.vm, pr: this.prO(me.u), mute: me.mute, P: this.all('SELECT p.*,u.n FROM props p JOIN users u ON u.u=p.u').map(q => this.pub(q, me.u)), chat: this.chat, evs: this.evL(me.u) });
+    const a = { u: me.u, n: me.n, sid, p: '', f: 1, x: 0, y: 0, d: 'down', path: [], s: 4, t: Date.now(), v: 1 }; this.put(ws, a); this.sql.exec('UPDATE users SET seen=? WHERE u=?', Date.now(), me.u); this.done(); this.tickOn(1);
+    this.send(ws, { t: 'world', now: Date.now(), g: this.now(), r: this.cr, w: this.one('SELECT w FROM clk').w, sid, u: me.u, n: me.n, rev: me.rev, cl: me.cl, vm: me.vm, pr: this.prO(me.u), mute: me.mute, P: this.all('SELECT p.*,u.n FROM props p JOIN users u ON u.u=p.u').map(q => this.pub(q, me.u)), chat: this.chat, evs: this.evL(me.u) });
     this.soc(me.u); this.tellFr(me.u); this.count(); this.pay(me.u);
   }
-  count() { const n = [...this.socks()].length; this.cast({ t: 'n', n }); }
+  count() { const n = [...this.socks()].length; this.tickOn(n); this.cast({ t: 'n', n }); }
   gone(ws) { const a = this.at(ws); this.rl.delete(ws); if (!a.u || a.off) return; this.put(ws, { ...a, off: 1 }); this.sql.exec('UPDATE users SET seen=? WHERE u=?', Date.now(), a.u); this.cast({ t: 'out', u: a.u }); this.tellFr(a.u); this.count(); }
   async webSocketClose(ws, c) { this.gone(ws); try { ws.close(c == 1005 || c == 1006 ? 1000 : c); } catch { /* ปิดแล้ว */ } }
   async webSocketError(ws) { this.gone(ws); }
   async alarm() {
     const t = Date.now(); let nx = 0;
     for (const ws of this.ctx.getWebSockets()) { const a = this.at(ws), l = Math.max(this.ctx.getWebSocketAutoResponseTimestamp(ws)?.getTime() || 0, a.t || 0, a.t0 || 0); if (t - l > 80000 || !a.u && t - (a.t0 || 0) > 20000) { this.gone(ws); try { ws.close(4000, 'ขาดการติดต่อ'); } catch { /* ปิดแล้ว */ } } else nx = t + 45000; }
-    this.done(); this.sql.exec('DELETE FROM pass WHERE z<?', t); this.sql.exec('DELETE FROM ops WHERE ts<?', t - 864e5); this.sql.exec('DELETE FROM dms WHERE ts<?', t - 30 * 864e5); const e = this.all('SELECT id FROM evs WHERE z<?', t); if (e.length) { this.sql.exec('DELETE FROM evs WHERE z<?', t); this.evAll(); }
+    this.tickOn([...this.socks()].length); this.done(); this.sql.exec('DELETE FROM pass WHERE z<?', t); this.sql.exec('DELETE FROM ops WHERE ts<?', t - 864e5); this.sql.exec('DELETE FROM dms WHERE ts<?', t - 30 * 864e5); const e = this.all('SELECT id FROM evs WHERE z<?', t); if (e.length) { this.sql.exec('DELETE FROM evs WHERE z<?', t); this.evAll(); }
     for (const q of this.all('SELECT cs FROM props WHERE cs IS NOT NULL')) { const z = JSON.parse(q.cs).z + 300; nx = nx ? Math.min(nx, z) : z; } if (nx) await this.ctx.storage.setAlarm(Math.max(t + 500, nx));
   }
 
