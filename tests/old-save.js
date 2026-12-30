@@ -2,7 +2,7 @@ const{chromium}=require('playwright');const D=require('path').join(__dirname,'ou
 (async()=>{const b=await chromium.launch();const ctx=await b.newContext({viewport:{width:360,height:740},deviceScaleFactor:2});const p=await ctx.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.message,e.stack.slice(0,300))});
 const U=require('url').pathToFileURL(require('path').join(__dirname,'..','DREAM_LIFE.html')).href;await p.goto(U);await p.waitForTimeout(1000);
 // real new-game flow
-await p.evaluate(()=>{localStorage.dreamlife_roll=JSON.stringify({cls:1,mny:500,hom:'h1'})});await p.click('[data-b="0"]');await p.waitForTimeout(300);await p.click('#ok');await p.waitForTimeout(300);const inp=await p.$('#dlg input');await inp.fill('มะลิ');await p.evaluate(()=>[...document.querySelectorAll('#dlg button')].pop().click());await p.waitForTimeout(1500);
+await p.evaluate(()=>{localStorage.dreamlife_roll=JSON.stringify({cls:1,mny:500,hom:'h1'})});await p.click('[data-b="0"]');await p.waitForTimeout(300);await p.click('#ok');await p.waitForTimeout(300);const inp=await p.$('#dlg input');await inp.fill('มะลิ');await p.evaluate(()=>[...document.querySelectorAll('#dlg button')].pop().click());await p.waitForTimeout(1500);await p.evaluate(()=>{if(typeof TU!='undefined'&&TU)close_()});
 ok('new game starts',await p.evaluate(()=>view=='play'&&!!$('wt')));await p.screenshot({path:D+'t360.png'});
 const E=(f,a)=>p.evaluate(f,a);
 await E(()=>{window.set=(d,h,w)=>{S.day=d;S.min=h*60;S.wxO=[slotOf(),w];S.wx=w;npcReset();EV=[]}});
