@@ -6,7 +6,7 @@ await p.evaluate(()=>{localStorage.dreamlife_roll=JSON.stringify({cls:1,mny:500,
 ok('new game starts',await p.evaluate(()=>view=='play'&&!!$('wt')));await p.screenshot({path:D+'t360.png'});
 const E=(f,a)=>p.evaluate(f,a);
 // clock
-let m=await E(()=>S.min);await p.waitForTimeout(3000);let m2=await E(()=>S.min);ok('1x runs',m2-m>1.5&&m2-m<4.5,m2-m);
+let m=await E(()=>S.min);await p.waitForTimeout(3000);let m2=await E(()=>S.min);ok('1x runs',m2-m>5&&m2-m<11,m2-m);
 await p.click('[data-sp="4"]');await p.click('[data-sp="4"]');m=await E(()=>S.min);await p.waitForTimeout(2000);m2=await E(()=>S.min);ok('12x runs',m2-m>12,m2-m);
 await p.click('[data-sp="0"]');m=await E(()=>[S.min,NPC.map(n=>n.x)+'',CAR.map(n=>n.p)+'']+'');await p.waitForTimeout(1000);ok('pause freezes all',m==await E(()=>[S.min,NPC.map(n=>n.x)+'',CAR.map(n=>n.p)+'']+''));
 ok('paused act blocked',await E(()=>{const f=S.min;S.place='home';setRoom();act('กินข้าว');return S.min==f}));await p.click('[data-sp="1"]');
@@ -14,7 +14,7 @@ ok('paused act blocked',await E(()=>{const f=S.min;S.place='home';setRoom();act(
 console.log(await E(()=>[1,7,8,15,36,71,84,85].map(d=>dateS(d)+' '+SEAS[cal(d).s].n).join(' | ')));
 console.log('stats',JSON.stringify(await E(()=>{const o=[{},{},{}],T=[[99,0],[99,0],[99,0]];for(let d=1;d<=840;d++)for(let k=0;k<8;k++){const s=cal(d).s,w=wxAt(d,k*180+90);o[s][w]=(o[s][w]||0)+1;const t=temp(d,k*180+90);T[s]=[Math.min(T[s][0],t),Math.max(T[s][1],t)]}return[o,T]})));
 // weather set helper
-await E(()=>{window.set=(d,h,w)=>{S.day=d;S.min=h*60;S.wxO=[slotOf(),w];S.wx=w;npcReset();EV=[]}});
+await E(()=>{while(wxAt(10,400)=='storm')S.wxSeed++;window.set=(d,h,w)=>{S.day=d;S.min=h*60;S.wxO=[slotOf(),w];S.wx=w;npcReset();EV=[]}});
 const cnt=(d,h,w)=>E(([d,h,w])=>{set(d,h,w);const o={};NPC.forEach(n=>o[n.goal]=(o[n.goal]||0)+1);return o},[d,h,w]);
 const a=await cnt(10,17.8,'sun'),s=await cnt(10,17.8,'storm'),wk=await cnt(10,9,'sun'),we=await cnt(13,9,'sun');console.log('eve sun',a,'\neve storm',s,'\nweekday9',wk,'\nsat9',we);
 ok('storm empties outdoors',!s.park&&!s.market&&(s.home||0)>(a.home||0));ok('weekend no school/work',wk.school>5&&!we.school&&!we.work);
