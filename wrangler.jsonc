@@ -1,0 +1,10 @@
+{
+  // ต้องตรงกับชื่อ Worker เดิมในแดชบอร์ด Cloudflare (ส่วนหน้าสุดของ …workers.dev)
+  "name": "dream-life",
+  "main": "server/worker.js",
+  "compatibility_date": "2026-01-15",
+  "assets": { "directory": "./", "binding": "ASSETS", "run_worker_first": ["/ws", "/api/*"] },
+  "durable_objects": { "bindings": [{ "name": "CITY", "class_name": "City" }] },
+  "migrations": [{ "tag": "v1", "new_sqlite_classes": ["City"] }],
+  "observability": { "enabled": true }
+}

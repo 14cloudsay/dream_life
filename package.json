@@ -1,0 +1,7 @@
+{
+  "name": "dream-life",
+  "private": true,
+  "type": "commonjs",
+  "scripts": { "dev": "wrangler dev", "deploy": "wrangler deploy", "catalog": "node server/make-catalog.js" },
+  "devDependencies": { "wrangler": "^4.0.0" }
+}

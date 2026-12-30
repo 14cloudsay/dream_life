@@ -1,4 +1,6 @@
 node_modules/
 tests/out/
 .env*
+.dev.vars*
+.wrangler/
 .DS_Store
