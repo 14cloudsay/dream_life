@@ -1,10 +1,9 @@
-// ทดสอบธีมพาสเทล: ปุ่ม HUD แถบจอกว้าง และความอ่านง่าย  node tests/theme.js   (OLD=ไฟล์เวอร์ชันก่อน เพื่อเทียบผังเมือง)
+// ทดสอบธีม: ปุ่ม HUD แถบจอกว้าง และความอ่านง่าย  node tests/theme.js   (OLD=ไฟล์เวอร์ชันก่อน เพื่อเทียบผังเมือง)
 const{chromium}=require('playwright'),path=require('path');const F=f=>'file://'+path.resolve(f);
 let bad=0;const ck=(n,v,x='')=>{if(!v)bad++;console.log((v?'ok   ':'BAD  ')+n+(v?'':' '+JSON.stringify(x).slice(0,900)))};
 (async()=>{const b=await chromium.launch(),open=async f=>{const p=await b.newPage();p.on('pageerror',e=>{bad++;console.log('ERR',e.stack.slice(0,300))});await p.goto(F(f));await p.waitForFunction('ready');return p};
 const p=await open(path.join(__dirname,'../DREAM_LIFE.html')),E=(f,a)=>p.evaluate(f,a),map=()=>JSON.stringify([world().n,CITY.G,[...CITY.B],CITY.S.map(s=>[s.t,s.x,s.y,s.w,s.d,s.h,s.loc,s.prop]),CITY.dec,CITY.stops,Object.entries(LOCS).map(([k,l])=>[k,l.door])]);
 if(process.env.OLD){const o=await open(process.env.OLD);ck('ผังเมือง ถนน อาคาร และประตูเหมือนเดิมทุกชิ้น',await o.evaluate(map)==await E(map));await o.close()}
-ck('ทุกสีของเมืองแปลงเป็นสีที่ใช้ได้',await E(()=>[...PASC.values()].length>100&&[...PASC.values()].every(c=>/^#[0-9a-f]{3,8}$|^rgba?\(/i.test(c))),await E(()=>[...PASC.entries()].filter(([a,c])=>!/^#[0-9a-f]{3,8}$|^rgba?\(/i.test(c)).slice(0,5)));
 await E(()=>{Object.assign(S,{family:[{name:'มะลิ',gender:0,birth:'2000-06-15',stage:3,age:25,trait:0,like:0,habit:0,look:DEFL(0),food:80,energy:90,fun:70,clean:80,xp:0,days:0}],cur:0,money:50000,xy:[8,54],place:'town',min:640,day:10});lfAll();startGame();close_()});
 await p.setViewportSize({width:1024,height:760});await E(()=>{app.innerHTML='';render();setSpd(0)});await p.waitForTimeout(600);ck('จอกว้างมีแถบเมนู 6 ปุ่ม',await E(()=>document.querySelectorAll('[data-nb]').length==6));for(let i=0;i<6;i++){await p.click(`[data-nb="${i}"]`);ck('แถบเมนูปุ่ม '+(i+1)+' เปิดได้',await E(()=>!$('sheet').hidden));await E(()=>close_())}
 await p.setViewportSize({width:390,height:844});await E(()=>{app.innerHTML='';render()});await p.waitForTimeout(500);ck('จอมือถือไม่มีแถบบังแผนที่',await E(()=>!document.querySelector('[data-nb]')));
