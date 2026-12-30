@@ -3,7 +3,7 @@ const{chromium}=require('playwright');const D=require('path').join(__dirname,'ou
 await p.goto(require('url').pathToFileURL(require('path').join(__dirname,'..','DREAM_LIFE.html')).href);await W(900);ok('opens on menu',await V()=='menu');
 await p.evaluate(()=>{localStorage.dreamlife_roll=JSON.stringify({cls:1,mny:500,hom:'h1'})});await p.click('[data-b="0"]');await W(200);ok('start w/o save -> create',await V()=='make');await p.click('#bk');await W(300);ok('back -> menu',await V()=='menu');
 await p.click('[data-b="0"]');await W(200);await p.click('#ok');await p.fill('#dlg input','มะลิ');await E(()=>[...document.querySelectorAll('#dlg button')].pop().click());await W(700);await p.evaluate(()=>{if(typeof TU!='undefined'&&TU)close_()});ok('create -> play',await V()=='play'&&await E(()=>!!$('wt')));
-await E(()=>{S.xy=null;PL.x=29.5;PL.y=29.5});await p.screenshot({path:D+'g.png'});await p.click('#mnb');await W(400);ok('in-game menu button',await V()=='menu');
+await E(()=>{S.xy=null;PL.x=29.5;PL.y=29.5});await p.screenshot({path:D+'g.png'});await p.click('#setb');await p.click('#mnq');await W(400);ok('in-game menu button',await V()=='menu');
 const m=await E(()=>S.min);await W(1200);ok('time stops in menu',m==await E(()=>S.min));
 await p.reload();await W(900);ok('reload -> menu w/ char',await E(()=>view=='menu'&&$('m_st').getAttribute('aria-label').includes('มะลิ')));
 // poisoned save from older version
@@ -12,7 +12,7 @@ for(const[s,n,shot]of[['[data-b="1"]','settings',1],['[data-b="2"]','guide',1],[
 await p.click('#cat');ok('cat reacts',await E(()=>$('msg').textContent.length>3));
 await p.click('[data-b="0"]');await W(500);ok('start continues at place w/ cfg speed',await E(()=>view=='play'&&spd==4&&Math.hypot(PL.x-29.5,PL.y-29.5)<2));
 await p.click('#phb');await p.click('[data-ap=fam]');await p.click('#fm_n');await W(200);await p.click('#bk');await W(300);ok('editor back returns to game',await V()=='play');
-await E(()=>enter('home'));await W(400);await p.click('#mnb');await W(300);await p.click('[data-b="0"]');await W(300);ok('resume in room',await E(()=>W.room=='home'));await p.click('#mnb');await W(200);
+await E(()=>enter('home'));await W(400);await p.click('#setb');await p.click('#mnq');await W(300);await p.click('[data-b="0"]');await W(300);ok('resume in room',await E(()=>W.room=='home'));await p.click('#setb');await p.click('#mnq');await W(200);
 ok('menu: moved and removed items',await E(()=>!$('m_hm')&&!app.textContent.includes('CAREER')&&$('m_wx').closest('.mtp')==$('m_st').closest('.mtp')&&UPD[0][0]==VER));
 await E(()=>updSheet());ok('latest update shown first, older folded',await E(()=>{const e=document.querySelector('.up1'),o=[...document.querySelectorAll('.upo')];return e.textContent.includes(VER)&&o.length==UPD.length-1&&o.every(d=>!d.open&&e.compareDocumentPosition(d)&4)&&UPD.every((u,i)=>!i||u[0].localeCompare(UPD[i-1][0],undefined,{numeric:true})<0)}));await p.click('.upo summary');ok('older update opens',await E(()=>document.querySelector('.upo').open));await E(()=>close_());
 await E(()=>{S.money=501;delete localStorage.dreamlife});await p.click('[data-b="5"]');ok('save button writes the save',await E(()=>JSON.parse(localStorage.dreamlife).money==501&&$('sheet').textContent.includes('บันทึกแล้ว')));await p.click('#v_b');ok('backup code from save',await E(()=>$('s_t').value.length>100));await E(()=>{close_();S.money=500;save()});
