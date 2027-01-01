@@ -89,8 +89,8 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 </style>
 <div id="hud" hidden>
   <div id="top"><div class="pills"><div class="pill"><img id="i-coin" alt="เหรียญ"><span id="n-coin">0</span></div><div class="pill"><img id="i-star" alt="ละอองดาว"><span id="n-star">0</span></div></div>
-  <div class="tools"><button id="b-bag">กระเป๋า</button><button id="b-shop">ร้าน</button><button id="b-menu">เมนู</button></div></div>
-  <div id="goal"></div><button id="stat"><span id="st1"></span><b id="st2"></b></button><div id="tags"></div><div id="toast" aria-live="polite"></div>
+  <div class="tools"><button id="b-bag">คลัง</button><button id="b-shop">ร้าน</button><button id="b-menu">เมนู</button></div></div>
+  <div id="goal"></div><button id="stat"><span id="st1"></span><b id="st2"></b></button><div id="tags"></div><div id="toast" aria-live="polite"></div><div id="pay" aria-live="polite" hidden></div>
   <div id="joy"><i></i></div>
   <button id="jump">โดด</button><button id="act" hidden></button>
   <div id="build" hidden><button class="btn" id="b-put">วาง</button><button class="btn alt" id="b-rot">หมุน</button><button class="btn alt" id="b-can">ยกเลิก</button></div>
@@ -121,6 +121,12 @@ canvas#c{position:fixed;inset:0;width:100%;height:100%;display:block}
 .pr{display:flex;align-items:center;gap:8px;text-align:center}.pr>div{min-width:118px}.pr .x{min-width:44px;font-size:22px}.pr small{display:block;font-size:13px;color:var(--teal)}
 .led{display:grid;grid-template-columns:1fr auto;gap:4px 12px;background:#fff;border-radius:18px;padding:10px 16px;margin-bottom:8px}.led b{font-weight:500;text-align:right}.led .tot{font-weight:600;color:#a34a5c}
 #sheet .rev{font-size:15px;margin:3px 0}
+#pay{position:absolute;right:12px;top:118px;width:216px;background:var(--cream);border-radius:20px;padding:10px 14px 12px;box-shadow:0 4px 0 #4a2f5e26;animation:pop .25s;font-size:15px}
+#pay>b{font-weight:600}#pay div{display:flex;align-items:center;gap:6px;min-height:28px;line-height:1.2}#pay img{width:28px;height:28px}#pay span{flex:1}#pay i{font-style:normal;font-weight:500}#pay .sum{border-top:2px dashed var(--line);margin-top:5px;padding-top:5px;font-weight:600;font-size:18px;color:#177a73}
+.fly{position:absolute;left:0;top:0;width:30px;height:30px;transform:translate(-60px,-60px)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:8px}.tiles div{background:#fff;border-radius:18px;padding:8px 12px;box-shadow:0 3px 0 var(--line)}.tiles small{display:block;font-size:13px;color:var(--soft)}.tiles b{font-weight:600;font-size:20px}.tiles .neg b{color:#b23a50}
+.sto{display:flex;align-items:center;gap:10px;margin:4px 0 10px;font-weight:500}.sto>div{flex:1;height:12px;border-radius:6px;background:#ecdcc8;overflow:hidden}.sto i{display:block;height:100%;background:var(--teal)}.sto .btn{font-size:14px}
+.led.tri{grid-template-columns:1fr auto auto}.num{text-align:right}.x:disabled{opacity:.4}
 textarea{width:100%;font:16px/1.3 monospace;border:2px solid var(--line);border-radius:14px;padding:8px;background:#fff;color:var(--ink);user-select:text;-webkit-user-select:text}
 @media(min-width:700px){#sheet{align-items:center}#sheet>div{border-radius:28px}}
 </style>
@@ -143,7 +149,7 @@ textarea{width:100%;font:16px/1.3 monospace;border:2px solid var(--line);border-
 #build{flex-direction:row;bottom:20px}
 #toast,#fish{top:8px;width:min(320px,40vw)}
 #toast div{font-size:15px;padding:4px 14px}#toast img{width:28px;height:28px}
-#fish{padding:8px 16px 12px}
+#fish{padding:8px 16px 12px}#pay{right:150px;top:62px;width:210px}.tiles{grid-template-columns:repeat(6,minmax(0,1fr))}.tiles div{padding:6px 10px}.tiles b{font-size:18px}
 #sheet{align-items:center;padding:6px}
 #sheet>div{width:min(780px,100%);max-height:100%;border-radius:24px;padding:0 16px 16px}
 #sheet header{position:sticky;top:0;z-index:1;background:var(--cream);padding:8px 0 6px;margin:0}
@@ -484,9 +490,9 @@ function person(o){
   if(o.tail)part(b=>{b.add(sph(14),hr,[0,.05,-.2],[.7,0,0],[.14,.14,.3]);b.add(sph(12),'#fff3e2',[0,.2,-.42],[.9,0,0],[.11,.11,.15])},0,.42,-.15);
   return{g,rig,body,head,eyes,aL,aR,lL,lR,ph:rnd(9),blink:rnd(3),cheer:0}
 }
-function animate(p,dt,sp,air,fish){p.ph+=dt*(4+sp*1.9);const w=clamp(sp/4,0,1),s=sin(p.ph),b=sin(U.t.value*2.2+p.blink);
-  p.lL.rotation.x=s*.85*w;p.lR.rotation.x=-s*.85*w;let a=s*.75*w,r=-s*.75*w,o=.22+b*.03;if(air){a=r=-2.4;o=.5}if(p.cheer>0){p.cheer-=dt;a=r=-2.8+sin(U.t.value*18)*.2;o=.4}if(fish){r=-1.4;a=-1.1;o=.05}
-  p.aL.rotation.set(-a*.95,0,o);p.aR.rotation.set(-r*.95,0,-o);if(air||p.cheer>0||fish){p.aL.rotation.x=a;p.aR.rotation.x=r}
+function animate(p,dt,sp,air,fish){p.vs=lerp(p.vs||0,sp,min(1,dt*9));sp=p.vs;p.ph+=dt*(4+sp*1.9);const w=clamp(sp/4,0,1),s=sin(p.ph),b=sin(U.t.value*2.2+p.blink);
+  p.lL.rotation.x=s*.85*w;p.lR.rotation.x=-s*.85*w;let a=s*.75*w,r=-s*.75*w,o=.22+b*.03;if(air){a=r=-2.4;o=.5}if(p.cheer>0){p.cheer-=dt;a=r=-2.8+sin(U.t.value*18)*.2;o=.4}if(fish){r=-1.4;a=-1.1;o=.05}const hold=p.cheer<=0&&(p.carry||p.reach>0);if(hold){a=r=p.reach>0?-1.75:-1.2;o=-.12;p.reach-=dt}
+  p.aL.rotation.set(-a*.95,0,o);p.aR.rotation.set(-r*.95,0,-o);if(air||p.cheer>0||fish||hold){p.aL.rotation.x=a;p.aR.rotation.x=r}
   p.rig.position.y=abs(cos(p.ph))*.07*w;p.rig.rotation.x=w*.09;p.body.scale.y=1+b*.012*(1-w);p.head.position.y=1.22+b*.012;p.head.rotation.z=s*.045*w;
   p.blink-=0;const k=(U.t.value+p.blink*2)%3.4;p.eyes.scale.y=k<.12?.12:1}
 
@@ -514,25 +520,35 @@ const RAW=['shroom','herb','star','crystal','shell','dew','moon','berry','pump',
 const cork=(b,y,r=.1)=>{b.add(cyl(r,r*.85,.16,12),'#c99563',[0,y,0]);b.add(tor(r*1.15,.03),'#fff3c9',[0,y-.1,0],[PI/2,0,0])};
 const bottle=(c,c2)=>b=>{b.add(lathe([[0,-.45],[.26,-.43],[.4,-.2],[.38,.04],[.14,.24],[.12,.38],[.17,.42]],20),c,[0,0,0],[0,0,0],1,{glow:1,sh:.3});cork(b,.5);b.add(starG(.13,.3),c2,[0,-.14,.39],[-.1,0,0]);b.add(sph(8),'#ffffff',[-.2,.02,.27],[0,0,.5],[.04,.1,.03],{glow:1,sh:0})};
 const flask=(c,c2)=>b=>{b.add(lathe([[0,-.48],[.38,-.46],[.4,-.36],[.14,.16],[.13,.4],[.18,.44]],20),c,[0,0,0],[0,0,0],1,{glow:1,sh:.3});cork(b,.52);b.add(tor(.3,.035),c2,[0,-.16,0],[PI/2,0,0]);b.add(sph(10),c2,[0,-.16,.31],[0,0,0],.08)};
-const CAT={potion:'น้ำยา',charm:'เครื่องราง',magic:'ของวิเศษ'};
+const CAT={heal:'น้ำยารักษา',mana:'น้ำยามานา',elixir:'อีลิกเซอร์',crystal:'คริสตัลเวท',scroll:'ม้วนคาถา',special:'ของวิเศษ'};
+const scrollB=(c,c2)=>b=>{b.add(rbox(.62,.66,.05,.02),'#fff3d6',[0,0,0]);for(const y of[-.36,.36]){b.add(cyl(.085,.085,.66,14),'#ffe6b8',[0,y,.02],[0,0,PI/2]);for(const k of[-1,1])b.add(sph(10),c,[k*.38,y,.02],[0,0,0],.095)}for(const y of[.2,.1,-.24])b.add(rbox(.42,.03,.02,.01),'#b99a7a',[0,y,.035]);b.add(starG(.13,.25),c2,[0,-.07,.05],[0,0,0],1,{glow:1})};
+const gemB=(c,c2,c3)=>b=>{b.add(lathe([[.34,-.5],[.3,-.4],[.16,-.34],[.2,-.26]],16),'#ffd479');b.add(crysG(),c,[0,.08,0],[0,0,0],.66,{glow:1});for(const k of[-1,1])b.add(crysG(),k>0?c2:c3,[k*.24,-.1,.04],[0,0,-k*.45],.38,{glow:1});b.add(tor(.2,.03),'#ffd479',[0,-.2,0],[PI/2,0,0])};
 /* st: pot=หม้อปรุงยา bench=โต๊ะประดิษฐ์ · ทำ 1 ชุดได้ 2 ชิ้น */
 const PROD={
- heal:{n:'น้ำยาฟื้นใจ',cat:'potion',st:'pot',base:24,lv:1,need:{shroom:1,herb:1},f:bottle('#ff8fa6','#fff3c9')},
- candle:{n:'เทียนหอมนิทรา',cat:'magic',st:'bench',base:30,lv:1,need:{herb:2,shroom:1},f:b=>{b.add(cyl(.42,.34,.12,20),'#ffd479',[0,-.42,0]);b.add(cyl(.27,.29,.62,18),'#e3d2ff',[0,-.06,0]);b.add(tor(.275,.03),'#b99bf5',[0,-.1,0],[PI/2,0,0]);b.add(sph(10),'#e3d2ff',[.2,.2,.12],[0,0,0],[.09,.14,.09]);b.add(lathe([[0,-.08],[.09,0],[.05,.14],[0,.26]],12),'#ffc24d',[0,.36,0],[0,0,0],1,{glow:1})}},
- charm:{n:'เครื่องรางดาว',cat:'charm',st:'bench',base:38,lv:1,need:{star:1,herb:1},f:b=>{b.add(tor(.15,.03),'#ff8fab',[0,.48,0]);b.add(starG(.36,.35),'#ffd75e',[0,.02,0],[0,0,0],1,{glow:1});for(const k of[-1,1])b.add(rbox(.1,.34,.04,.02),'#ff8fab',[k*.1,-.42,-.02],[0,0,k*.25]);b.add(sph(10),'#ff8fab',[0,.02,.14],[0,0,0],.09)}},
- orb:{n:'ลูกแก้วทำนาย',cat:'magic',st:'bench',base:78,lv:2,need:{crystal:2,star:1},f:b=>{b.add(lathe([[.36,-.5],[.32,-.42],[.2,-.34],[.26,-.24]],18),'#ffd479');b.add(sph(20),'#a99bff',[0,.08,0],[0,0,0],.37,{glow:1,sh:.4});b.add(starG(.13,.3),'#fff6cf',[.02,.08,.34],[0,0,0],1,{glow:1})}},
- glow:{n:'น้ำยาส่องแสง',cat:'potion',st:'pot',base:86,lv:2,need:{pump:1,shroom:2},f:flask('#ffc14d','#ff8f5e')},
- love:{n:'น้ำยารักแรกพบ',cat:'potion',st:'pot',base:95,friend:'lumi',need:{berry:2,dew:1},f:b=>{for(const k of[-1,1])b.add(sph(16),'#ff6f9f',[k*.17,.02,0],[0,0,k*.6],[.24,.32,.22],{glow:1});b.add(lathe([[0,-.5],[.14,-.34],[.3,-.1]],16),'#ff6f9f',[0,0,0],[0,0,0],[1,1,.7],{glow:1});cork(b,.4);b.add(sph(8),'#fff',[-.24,.12,.18],[0,0,.5],[.04,.09,.03],{glow:1})}},
- cookie:{n:'คุกกี้โชคดี',cat:'charm',st:'bench',base:88,friend:'pang',need:{moon:2,berry:1},f:b=>{for(const[x,y,z,r]of[[0,-.16,-.06,.2],[.06,.12,.1,-.15]]){b.add(cyl(.4,.42,.13,20),'#e8b070',[x,y,z],[PI/2-.35,0,r]);for(let i=0;i<5;i++){const a=i*1.26;b.add(starG(.07,.35),['#ff8fab','#8fc7ff','#fff0a0'][i%3],[x+cos(a)*.22,y+sin(a)*.21,z+.1+sin(a)*.05],[-.3,0,a])}}}},
- wand:{n:'ไม้กายสิทธิ์',cat:'magic',st:'bench',base:125,lv:3,need:{crystal:1,herb:2,star:2},f:b=>b.at([0,0,0],0,()=>{b.add(cyl(.035,.06,.9,10),'#8a5a6e',[-.1,-.16,0],[0,0,-.35]);b.add(starG(.24,.35),'#aef3ff',[.14,.42,0],[0,0,-.3],1,{glow:1});b.add(tor(.09,.03),'#ffd479',[.05,.22,0],[PI/2,-.35,0]);b.add(sph(10),'#ffd479',[-.26,-.58,0],[0,0,0],.08)})},
- pearl:{n:'สร้อยมุกจันทร์',cat:'charm',st:'bench',base:130,lv:3,need:{shell:3,dew:1},f:b=>{for(let i=0;i<15;i++){const a=i/15*PI*2;b.add(sph(10),i%5?'#fff6fb':'#d9ccff',[cos(a)*.36,.1+sin(a)*.36,0],[0,0,0],.075,{glow:i%5===0})}b.add(lathe([[0,-.22],[.12,-.1],[.1,.04],[0,.16]],14),'#a9c8ff',[0,-.42,0],[0,0,0],1,{glow:1})}},
- water:{n:'น้ำยาลมหายใจสมุทร',cat:'potion',st:'pot',base:150,friend:'kram',need:{f2:1,shell:2},f:bottle('#4fb8f0','#eafcff')},
- tome:{n:'คัมภีร์ดารา',cat:'magic',st:'bench',base:210,lv:4,need:{star:4,crystal:2,dew:1},f:b=>{b.add(rbox(.72,.9,.2,.06),'#6d4fc0',[0,0,0],[0,.35,0]);b.add(rbox(.64,.82,.14,.03),'#fff6e0',[.05,0,.02],[0,.35,0]);b.add(rbox(.72,.9,.05,.03),'#8d6be0',[.04,0,.12],[0,.35,0]);b.add(starG(.2,.3),'#ffe27a',[.06,.04,.17],[0,.35,0],1,{glow:1});for(const y of[-.36,.36])b.add(rbox(.66,.04,.03,.01),'#ffd479',[.05,y,.15],[0,.35,0])}},
- sleep:{n:'น้ำยาฝันหวาน',cat:'potion',st:'pot',base:190,lv:4,need:{dew:2,berry:1,herb:2},f:flask('#8f7bf0','#ffe27a')},
- phoenix:{n:'น้ำยาฟีนิกซ์',cat:'potion',st:'pot',base:380,rare:'feather',need:{feather:1,pump:1,berry:2},f:b=>{bottle('#ff7a3d','#ffe27a')(b);for(const k of[-1,1])for(let i=0;i<3;i++)b.add(leafG,['#ff6a4d','#ffb34a','#ffd15c'][i],[k*(.44+i*.05),-.06+i*.13,-.05],[0,0,k*(.5+i*.25)],.2,{glow:1})}},
- dragon:{n:'กำไลมังกร',cat:'charm',st:'bench',base:420,rare:'scale',need:{scale:1,crystal:3},f:b=>{b.add(tor(.34,.09),'#ffd479',[0,0,0],[.3,0,0]);for(let i=0;i<8;i++){const a=i*PI/4;b.add(sph(10),'#3fc7a5',[cos(a)*.36,sin(a)*.36,.06],[0,0,a],[.1,.07,.07],{glow:1})}b.add(crysG(),'#ff8fd0',[0,.48,0],[0,0,0],.3,{glow:1})}},
- comet:{n:'โคมดาวตก',cat:'magic',st:'bench',base:520,rare:'meteor',need:{meteor:1,star:3,crystal:1},f:b=>{b.add(tor(.16,.03,PI),'#6a5480',[0,.44,0]);b.add(lathe([[.1,.44],[.34,.3],[.36,.22]],8),'#6a5480');b.add(sph(18),'#8fdcff',[0,-.04,0],[0,0,0],[.28,.3,.28],{glow:1,sh:.4});b.add(starG(.2,.4),'#fff0a0',[0,-.04,.18],[0,0,0],1,{glow:1});b.add(lathe([[.3,-.46],[.36,-.38],[.3,-.28]],8),'#6a5480');for(let i=0;i<4;i++)b.add(cyl(.025,.025,.56,6),'#6a5480',[cos(i*PI/2+.8)*.32,-.04,sin(i*PI/2+.8)*.32])}}
+ heal:{n:'น้ำยาฟื้นใจ',cat:'heal',st:'pot',base:24,lv:1,need:{shroom:1,herb:1},f:bottle('#ff8fa6','#fff3c9')},
+ candle:{n:'เทียนหอมนิทรา',cat:'special',st:'bench',base:30,lv:1,need:{herb:2,shroom:1},f:b=>{b.add(cyl(.42,.34,.12,20),'#ffd479',[0,-.42,0]);b.add(cyl(.27,.29,.62,18),'#e3d2ff',[0,-.06,0]);b.add(tor(.275,.03),'#b99bf5',[0,-.1,0],[PI/2,0,0]);b.add(sph(10),'#e3d2ff',[.2,.2,.12],[0,0,0],[.09,.14,.09]);b.add(lathe([[0,-.08],[.09,0],[.05,.14],[0,.26]],12),'#ffc24d',[0,.36,0],[0,0,0],1,{glow:1})}},
+ charm:{n:'เครื่องรางดาว',cat:'special',st:'bench',base:38,lv:1,need:{star:1,herb:1},f:b=>{b.add(tor(.15,.03),'#ff8fab',[0,.48,0]);b.add(starG(.36,.35),'#ffd75e',[0,.02,0],[0,0,0],1,{glow:1});for(const k of[-1,1])b.add(rbox(.1,.34,.04,.02),'#ff8fab',[k*.1,-.42,-.02],[0,0,k*.25]);b.add(sph(10),'#ff8fab',[0,.02,.14],[0,0,0],.09)}},
+ orb:{n:'ลูกแก้วทำนาย',cat:'crystal',st:'bench',base:78,lv:2,need:{crystal:2,star:1},f:b=>{b.add(lathe([[.36,-.5],[.32,-.42],[.2,-.34],[.26,-.24]],18),'#ffd479');b.add(sph(20),'#a99bff',[0,.08,0],[0,0,0],.37,{glow:1,sh:.4});b.add(starG(.13,.3),'#fff6cf',[.02,.08,.34],[0,0,0],1,{glow:1})}},
+ glow:{n:'น้ำยาส่องแสง',cat:'elixir',st:'pot',base:86,lv:2,need:{pump:1,shroom:2},f:flask('#ffc14d','#ff8f5e')},
+ love:{n:'น้ำยารักแรกพบ',cat:'elixir',st:'pot',base:95,friend:'lumi',need:{berry:2,dew:1},f:b=>{for(const k of[-1,1])b.add(sph(16),'#ff6f9f',[k*.17,.02,0],[0,0,k*.6],[.24,.32,.22],{glow:1});b.add(lathe([[0,-.5],[.14,-.34],[.3,-.1]],16),'#ff6f9f',[0,0,0],[0,0,0],[1,1,.7],{glow:1});cork(b,.4);b.add(sph(8),'#fff',[-.24,.12,.18],[0,0,.5],[.04,.09,.03],{glow:1})}},
+ cookie:{n:'คุกกี้โชคดี',cat:'special',st:'bench',base:88,friend:'pang',need:{moon:2,berry:1},f:b=>{for(const[x,y,z,r]of[[0,-.16,-.06,.2],[.06,.12,.1,-.15]]){b.add(cyl(.4,.42,.13,20),'#e8b070',[x,y,z],[PI/2-.35,0,r]);for(let i=0;i<5;i++){const a=i*1.26;b.add(starG(.07,.35),['#ff8fab','#8fc7ff','#fff0a0'][i%3],[x+cos(a)*.22,y+sin(a)*.21,z+.1+sin(a)*.05],[-.3,0,a])}}}},
+ wand:{n:'ไม้กายสิทธิ์',cat:'special',st:'bench',base:125,lv:3,need:{crystal:1,herb:2,star:2},f:b=>b.at([0,0,0],0,()=>{b.add(cyl(.035,.06,.9,10),'#8a5a6e',[-.1,-.16,0],[0,0,-.35]);b.add(starG(.24,.35),'#aef3ff',[.14,.42,0],[0,0,-.3],1,{glow:1});b.add(tor(.09,.03),'#ffd479',[.05,.22,0],[PI/2,-.35,0]);b.add(sph(10),'#ffd479',[-.26,-.58,0],[0,0,0],.08)})},
+ pearl:{n:'สร้อยมุกจันทร์',cat:'special',st:'bench',base:130,lv:3,need:{shell:3,dew:1},f:b=>{for(let i=0;i<15;i++){const a=i/15*PI*2;b.add(sph(10),i%5?'#fff6fb':'#d9ccff',[cos(a)*.36,.1+sin(a)*.36,0],[0,0,0],.075,{glow:i%5===0})}b.add(lathe([[0,-.22],[.12,-.1],[.1,.04],[0,.16]],14),'#a9c8ff',[0,-.42,0],[0,0,0],1,{glow:1})}},
+ water:{n:'น้ำยาลมหายใจสมุทร',cat:'elixir',st:'pot',base:150,friend:'kram',need:{f2:1,shell:2},f:bottle('#4fb8f0','#eafcff')},
+ tome:{n:'คัมภีร์ดารา',cat:'scroll',st:'bench',base:210,lv:4,need:{star:4,crystal:2,dew:1},f:b=>{b.add(rbox(.72,.9,.2,.06),'#6d4fc0',[0,0,0],[0,.35,0]);b.add(rbox(.64,.82,.14,.03),'#fff6e0',[.05,0,.02],[0,.35,0]);b.add(rbox(.72,.9,.05,.03),'#8d6be0',[.04,0,.12],[0,.35,0]);b.add(starG(.2,.3),'#ffe27a',[.06,.04,.17],[0,.35,0],1,{glow:1});for(const y of[-.36,.36])b.add(rbox(.66,.04,.03,.01),'#ffd479',[.05,y,.15],[0,.35,0])}},
+ sleep:{n:'น้ำยาฝันหวาน',cat:'heal',st:'pot',base:190,lv:4,need:{dew:2,berry:1,herb:2},f:flask('#8f7bf0','#ffe27a')},
+ phoenix:{n:'น้ำยาฟีนิกซ์',cat:'elixir',st:'pot',base:380,rare:'feather',need:{feather:1,pump:1,berry:2},f:b=>{bottle('#ff7a3d','#ffe27a')(b);for(const k of[-1,1])for(let i=0;i<3;i++)b.add(leafG,['#ff6a4d','#ffb34a','#ffd15c'][i],[k*(.44+i*.05),-.06+i*.13,-.05],[0,0,k*(.5+i*.25)],.2,{glow:1})}},
+ dragon:{n:'กำไลมังกร',cat:'special',st:'bench',base:420,rare:'scale',need:{scale:1,crystal:3},f:b=>{b.add(tor(.34,.09),'#ffd479',[0,0,0],[.3,0,0]);for(let i=0;i<8;i++){const a=i*PI/4;b.add(sph(10),'#3fc7a5',[cos(a)*.36,sin(a)*.36,.06],[0,0,a],[.1,.07,.07],{glow:1})}b.add(crysG(),'#ff8fd0',[0,.48,0],[0,0,0],.3,{glow:1})}},
+ comet:{n:'โคมดาวตก',cat:'special',st:'bench',base:520,rare:'meteor',need:{meteor:1,star:3,crystal:1},f:b=>{b.add(tor(.16,.03,PI),'#6a5480',[0,.44,0]);b.add(lathe([[.1,.44],[.34,.3],[.36,.22]],8),'#6a5480');b.add(sph(18),'#8fdcff',[0,-.04,0],[0,0,0],[.28,.3,.28],{glow:1,sh:.4});b.add(starG(.2,.4),'#fff0a0',[0,-.04,.18],[0,0,0],1,{glow:1});b.add(lathe([[.3,-.46],[.36,-.38],[.3,-.28]],8),'#6a5480');for(let i=0;i<4;i++)b.add(cyl(.025,.025,.56,6),'#6a5480',[cos(i*PI/2+.8)*.32,-.04,sin(i*PI/2+.8)*.32])}}
 };
+Object.assign(PROD,{
+ mana:{n:'น้ำยามานา',cat:'mana',st:'pot',base:34,lv:1,need:{shroom:1,star:1},f:bottle('#5aa2ff','#dff3ff')},
+ gem:{n:'คริสตัลเรืองใจ',cat:'crystal',st:'bench',base:42,lv:1,need:{crystal:1,herb:1},f:gemB('#8fe8f0','#ffa6e2','#b8a0ff')},
+ balm:{n:'ยาทาสมานแผล',cat:'heal',st:'pot',base:72,lv:2,need:{herb:3,moon:1},f:b=>{b.add(lathe([[0,-.34],[.38,-.32],[.42,-.1],[.38,.1],[.34,.12]],20),'#a8e6c0',[0,0,0],[0,0,0],1,{sh:.3});b.add(lathe([[.42,.1],[.43,.24],[.3,.32],[0,.34]],20),'#fff3e2');b.add(sph(10),'#ffd479',[0,.38,0],[0,0,0],.07);b.add(leafG,'#58a862',[-.07,-.1,.41],[1.2,0,.5],.14);b.add(leafG,'#6ebd6a',[.09,-.08,.41],[1.2,0,-.5],.14)}},
+ gust:{n:'ม้วนคาถาสายลม',cat:'scroll',st:'bench',base:80,lv:2,need:{herb:2,shell:1,star:1},f:scrollB('#58b9a6','#8fe0d0')},
+ manax:{n:'มานาเข้มข้น',cat:'mana',st:'pot',base:138,lv:3,need:{crystal:1,dew:1,shroom:2},f:flask('#3f6df0','#aef3ff')},
+ lunar:{n:'คริสตัลจันทรา',cat:'crystal',st:'bench',base:150,lv:3,need:{crystal:2,dew:1},f:gemB('#c9d4ff','#fff0a0','#8f9cf5')},
+ astral:{n:'ม้วนคาถาประตูดาว',cat:'scroll',st:'bench',base:200,lv:4,need:{star:3,dew:1,shell:2},f:scrollB('#6d4fc0','#ffe27a')}});
 for(const k in PROD)PROD[k].p=1;Object.assign(ITEMS,PROD);
 const SHOPLV=[null,{n:'ร้านเวทมนตร์ฝึกหัด'},{n:'ร้านยาประจำย่าน',c:600,r:20},{n:'ร้านเวทมนตร์ชื่อดัง',c:2000,r:70},{n:'คลังเวทแห่ง ELARIA',c:5500,r:160},{n:'ร้านเวทมนตร์ราชสำนัก',c:14000,r:320}];
 const EMP={
@@ -542,23 +558,27 @@ const EMP={
  elda:{n:'เอลดา',job:'นักปรุงยา',d:'ผลิตสินค้าที่ร้านเหลือน้อยจากวัตถุดิบที่มี',hire:420,wage:70,o:{style:'bun',hair:'#f4ecf5',cloth:'#6d4fc0',trim:'#ffe3a3'}}};
 /* ชาวเมืองที่เป็นลูกค้าประจำ: ชอบของคนละหมวด ใจป้ำไม่เท่ากัน */
 const FOLK=[
- {n:'มิน่า',love:'potion',rich:.05,o:{style:'twin',hair:'#f7c873',cloth:'#ff8f9c',hat:'flower'}},
- {n:'โทบี้',love:'charm',rich:0,o:{style:'short',hair:'#a8644c',cloth:'#58b9a6'}},
- {n:'คุณนายโอลีฟ',love:'magic',rich:.2,o:{style:'bun',hair:'#d8cfe0',cloth:'#8d6be0',trim:'#ffe3a3'}},
- {n:'เซน',love:'potion',rich:.1,o:{ears:'cat',style:'short',hair:'#5d5470',cloth:'#4b86d8'}},
- {n:'พีชชี่',love:'charm',rich:.05,o:{ears:'bunny',style:'bob',hair:'#ff9fbc',cloth:'#ffb45e'}},
- {n:'ลุงบาร์ลีย์',love:'magic',rich:-.05,o:{ears:'bear',snout:1,skin:'#c98f67',hair:'#c98f67',cloth:'#8cba6a',hat:'straw'}},
- {n:'ไอริส',love:'magic',rich:.15,o:{style:'twin',hair:'#8fc9ee',cloth:'#5d5470',hat:'witch'}},
- {n:'เรดดี้',love:'potion',rich:0,o:{ears:'fox',snout:1,tail:1,skin:'#f08a5a',hair:'#f08a5a',cloth:'#58b6ae'}}];
+ {n:'มิน่า',love:'heal',rich:.05,bud:170,pat:60,qty:1,t:'ซื้อไม่เยอะ แต่แวะบ่อย',o:{style:'twin',hair:'#f7c873',cloth:'#ff8f9c',hat:'flower'}},
+ {n:'โทบี้',love:'special',rich:-.08,bud:110,pat:80,qty:1,t:'นักล่าของถูก ใจเย็น',o:{style:'short',hair:'#a8644c',cloth:'#58b9a6'}},
+ {n:'คุณนายโอลีฟ',love:'elixir',rich:.25,bud:420,pat:45,qty:1,t:'ชอบของหายาก ไม่เกี่ยงราคา',o:{style:'bun',hair:'#d8cfe0',cloth:'#8d6be0',trim:'#ffe3a3'}},
+ {n:'เซน',love:'mana',rich:.1,bud:260,pat:65,qty:3,t:'ซื้อมานาตุนทีละหลายขวด',o:{ears:'cat',style:'short',hair:'#5d5470',cloth:'#4b86d8'}},
+ {n:'พีชชี่',love:'crystal',rich:.08,bud:200,pat:55,qty:1,t:'สะสมคริสตัลวิบวับ',o:{ears:'bunny',style:'bob',hair:'#ff9fbc',cloth:'#ffb45e'}},
+ {n:'ลุงบาร์ลีย์',love:'heal',rich:-.05,bud:190,pat:90,qty:2,t:'ซื้อยาไปฝากทั้งครอบครัว',o:{ears:'bear',snout:1,skin:'#c98f67',hair:'#c98f67',cloth:'#8cba6a',hat:'straw'}},
+ {n:'ไอริส',love:'scroll',rich:.15,bud:340,pat:50,qty:1,t:'นักเวทฝึกหัด ตามหาม้วนคาถา',o:{style:'twin',hair:'#8fc9ee',cloth:'#5d5470',hat:'witch'}},
+ {n:'เรดดี้',love:'crystal',rich:0,bud:240,pat:35,qty:2,t:'ใจร้อน ไม่ชอบต่อคิว',o:{ears:'fox',snout:1,tail:1,skin:'#f08a5a',hair:'#f08a5a',cloth:'#58b6ae'}}];
 const RIVAL=[['แผงผลไม้กลางเมือง',18,2],['เบเกอรี่ปั้นแป้ง',55,4],['คาเฟ่เห็ดแดง',120,6],['ท่าปลาคราม',210,7],['หอปรุงยาวิเวียน',360,8]];
 const CROPS=['moon','berry','pump'],NEED=[5,8,12,16,20],SAVE='mystoria-shop-v1';
 const S={coin:80,star:0,lv:0,inv:{},furn:{pot:1},placed:[],plots:PLOTS.map(()=>null),look:{style:'bob',hair:'#a8644c',cloth:'#7c8ff0',hat:'witch'},step:0,req:{},heart:{},time:.34,done:0,sown:0,
- shop:1,rep:0,slots:[],price:{},emp:{},known:['heal','candle','charm'],found:{},day:1,today:{sales:0,n:0,lost:0,buy:0,other:0,closed:0},hist:[],rev:[],trend:'potion',open:0,opened:0,sold:0,made:0};
+ shop:1,rep:0,slots:[],price:{},emp:{},known:['heal','candle','charm','mana','gem'],found:{},day:1,today:{sales:0,n:0,lost:0,buy:0,other:0,closed:0},hist:[],rev:[],trend:'heal',open:0,opened:0,sold:0,made:0,store:0,tot:{rev:0,buy:0,wage:0,other:0,tx:0,lost:0,seen:0},pop:{},cust:[]};
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{return null}};
 const load=d=>{if(d&&typeof d==='object')for(const k in S)if(k in d&&typeof d[k]===typeof S[k]&&d[k]!==null)S[k]=d[k]};
 /* เซฟรุ่นก่อนเป็นร้าน: เก็บหน้าตา เงิน ของ และมิตรภาพไว้ */
 const old=read(SAVE);if(old)load(old);else{const v=read('mystoria-v1');if(v)load({look:v.look,coin:v.coin,star:v.star,lv:v.lv,inv:v.inv,furn:v.furn,placed:v.placed,plots:v.plots,heart:v.heart})}
-let wipe=0;const save=()=>{if(wipe)return;try{localStorage.setItem(SAVE,JSON.stringify(S))}catch{}};
+/* ของที่ลูกค้าถืออยู่แต่ยังไม่จ่าย เซฟกลับเป็นของร้าน จะได้ไม่หายถ้าปิดเกมกลางคัน */
+let wipe=0,held=()=>[];const snap=()=>{const inv={...S.inv};for(const k of held())inv[k]=(inv[k]||0)+1;return{...S,inv}};
+const save=()=>{if(wipe)return;try{localStorage.setItem(SAVE,JSON.stringify(snap()))}catch{}};
+/* เซฟก่อนมีสถิติรวม: นับจากบัญชีที่ยังเหลืออยู่ */
+if(!CAT[S.trend])S.trend='heal';if(!S.tot.seen){S.tot.seen=1;for(const t of[S.today,...S.hist.filter(h=>h.day!==S.today.day)])for(const[a,b]of[['rev','sales'],['buy','buy'],['wage','wage'],['other','other'],['lost','lost']])S.tot[a]+=t[b]||0}
 
 /* ไอคอนเรนเดอร์จากโมเดล 3D จริง */
 const ICON={};{const r=new T.WebGLRenderer({alpha:true,antialias:true});r.setSize(132,132);const s=new T.Scene(),c=new T.PerspectiveCamera(30,1,.1,30);s.add(new T.HemisphereLight('#fff','#d9b8cc',1.9));const d=new T.DirectionalLight('#fff4dc',2.1);d.position.set(2,4,5);s.add(d);
@@ -673,7 +693,14 @@ function door(v){sfx('tap');if(v){[P.x,P.z]=loc(0,3.2);P.y=.03;P.ry=PI;yaw=-.12;
 
 /* ---------- เศรษฐกิจของร้าน ---------- */
 const newToday=()=>({sales:0,n:0,lost:0,buy:0,other:0,closed:0});
-const spend=(n,k='other')=>{S.coin-=n;S.today[k]+=n;hud()};
+const spend=(n,k='other')=>{S.coin-=n;S.today[k]+=n;S.tot[k]+=n;hud()};
+/* ยอดที่เกิดหลังปิดบัญชีแล้ว ต้องเข้าบันทึกของวันนั้นด้วย */
+const book=f=>{f(S.today);if(S.today.closed&&S.hist[0]&&S.hist[0].day===S.day)f(S.hist[0])};
+const lose=()=>{book(t=>t.lost++);S.tot.lost++};
+const sale=(keys,money)=>{S.coin+=money;S.sold+=keys.length;S.tot.rev+=money;S.tot.tx++;for(const k of keys)S.pop[k]=(S.pop[k]||0)+1;book(t=>{t.sales+=money;t.n+=keys.length});hud()};
+/* คลังสินค้า */
+const room0=()=>120+80*S.store,used=()=>Object.entries(S.inv).reduce((a,[k,n])=>a+(ITEMS[k]?n:0),0),storeCost=()=>250*(S.store+1)**2;
+const fits=(n=1)=>{if(used()+n<=room0())return true;sfx('no');toast('คลังเต็ม ขยายคลังหรือนำของไปวางขายก่อน');return false};
 const appeal=()=>min(80,S.placed.reduce((a,o)=>a+(o.x>200?FURN[o.k].v:0),0));
 const open1=k=>{const p=PROD[k];return p.friend?(S.heart[p.friend]||0)>=2:p.rare?!!S.found[p.rare]:S.shop>=p.lv};
 const lockT=k=>{const p=PROD[k];return p.friend?`มิตรภาพกับ${NPC.find(n=>n.id===p.friend).n}ระดับ 2`:p.rare?'ค้นพบ'+ITEMS[p.rare].n:'ร้านเลเวล '+p.lv};
@@ -681,37 +708,49 @@ const val=k=>PROD[k].base*(PROD[k].cat===S.trend?1.25:1)*(1+S.lv*.06)*(S.shop>4?
 const ptag=k=>{const r=price(k)/val(k);return r<=.8?'ถูกมาก ขายไว':r<=1.1?'ราคากำลังดี':r<=1.35?'แพงไปนิด':'แพง ลูกค้าอาจไม่ซื้อ'};
 const shelf=k=>S.slots.reduce((a,s)=>a+(s&&s.k===k?s.q:0),0);
 const hm=t=>{const m=floor(t*1440);return String(floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')},T0=.28,T1=.88,hours=()=>S.time>=T0&&S.time<T1&&!S.today.closed;
-function toggleOpen(){if(S.open){S.open=0;toast('ปิดร้านแล้ว');sfx('tap')}else if(!hours()){sfx('no');toast(`ร้านเปิดได้ ${hm(T0)} ถึง ${hm(T1)} น.`)}else if(!S.slots.some(s=>s&&s.q)){sfx('no');toast('ชั้นวางยังว่าง วางสินค้าก่อนนะ')}else{S.open=1;S.opened=1;spawnC=1.5;toast('เปิดร้านแล้ว ยินดีต้อนรับ!');sfx('big');me.cheer=1}save()}
+function toggleOpen(){if(S.open){S.open=0;const n=RES.filter(r=>r.in&&r.st!=='out').length;toast(n?`ปิดรับลูกค้าใหม่แล้ว เหลือในร้าน ${n} คน`:'ปิดร้านแล้ว');sfx('tap')}else if(!hours()){sfx('no');toast(`ร้านเปิดได้ ${hm(T0)} ถึง ${hm(T1)} น.`)}else if(!S.slots.some(s=>s&&s.q)){sfx('no');toast('ชั้นวางยังว่าง วางสินค้าก่อนนะ')}else{S.open=1;S.opened=1;spawnC=1.5;toast('เปิดร้านแล้ว ยินดีต้อนรับ!');sfx('big');me.cheer=1}save()}
 function checkRecipes(){for(const k in PROD)if(!S.known.includes(k)&&open1(k)){S.known.push(k);if(playing)toast('ได้สูตรใหม่: '+PROD[k].n,k)}}
-function fillSlot(i,n=CAP){const d=S.slots[i];if(!d)return 0;const m=min(n,CAP-d.q,S.inv[d.k]||0);if(m>0){d.q+=m;S.inv[d.k]-=m;drawSlot(i)}return m}
+function fillSlot(i,n=CAP){const d=S.slots[i];if(!d)return 0;const m=min(n,(d.m||CAP)-d.q,S.inv[d.k]||0);if(m>0){d.q+=m;S.inv[d.k]-=m;drawSlot(i)}return m}
 const freeProd=()=>Object.keys(PROD).filter(k=>S.inv[k]>0).sort((a,b)=>shelf(a)-shelf(b)||val(b)-val(a))[0];
 function fillAll(){let n=0;SLOTS.forEach((_,i)=>n+=fillSlot(i));SLOTS.forEach((_,i)=>{const d=S.slots[i];if(d&&d.q)return;const k=freeProd();if(k){S.slots[i]={k,q:0};n+=fillSlot(i)}});return n}
 function review(r,t,k){S.rev.unshift([FOLK.indexOf(r.f),t,k||'']);S.rev.length=min(S.rev.length,6)}
-const REV={love:k=>`ชอบ${ITEMS[k].n}มาก จะกลับมาอีก`,ok:k=>`ได้${ITEMS[k].n}ตามที่อยากได้`,dear:k=>`${ITEMS[k].n}แพงไปหน่อย`,slow:()=>'รอจ่ายเงินนานเกินไป',none:()=>'ชั้นวางแทบไม่มีของเลย'};
+const REV={love:k=>`ชอบ${ITEMS[k].n}มาก จะกลับมาอีก`,ok:k=>`ได้${ITEMS[k].n}ตามที่อยากได้`,dear:k=>`${ITEMS[k].n}แพงไปหน่อย`,slow:()=>'รอจ่ายเงินนานเกินไป',none:()=>'ชั้นวางแทบไม่มีของเลย',bud:()=>'อยากได้ของที่ราคาถูกกว่านี้'};
 
 /* ---------- ลูกค้า ---------- */
 const RT=[0,1,2,3,4,5].map(i=>{const p=PATHS[i].map(a=>[...a]),[x,z]=hypot(...p[0])<1?p[1]:p[0],r=hypot(x,z);p[0]=[x/r*4.15,z/r*4.15];return p});RT[1].push([DOOR.x+.4,DOOR.z]);
 const arc=(x,z,q)=>{let a=atan2(z,x),d=atan2(q[1],q[0])-a;d=atan2(sin(d),cos(d));const n=Math.ceil(abs(d)/.5),l=[];for(let i=1;i<=n;i++)l.push([cos(a+d*i/n)*4.15,sin(a+d*i/n)*4.15]);return l};
 const RES=FOLK.map((f,i)=>{const p=person(f.o),rt=RT[[0,2,3,4,5,0,2,3][i]],u=rt[1+i%(rt.length-1)],r={f,p,in:0,x:u[0],z:u[1],ry:0,sp:0,wp:[...rt.slice(0,1+i%(rt.length-1))].reverse(),hist:[],of:(i%3-1)*.45,rest:0,basket:[]};scene.add(p.g);r.tag=document.createElement('div');r.tag.className='tag say';r.tag.hidden=true;$('tags').append(r.tag);return r});
-const Q=[];let spawnC=4,cashT=0;
+const Q=[];let spawnC=4,cashT=0;held=()=>RES.flatMap(r=>r.basket.map(b=>b.k));
+/* โมเดลสินค้าใช้ geometry ร่วมกัน */
+const MOD={},model=k=>{const m=MOD[k]||(MOD[k]=make(k==='bag'?b=>{b.add(rbox(.62,.66,.4,.05),'#f3d3a6',[0,0,0]);b.add(rbox(.64,.12,.42,.03),'#8d6be0',[0,.3,0]);b.add(starG(.15,.2),'#8d6be0',[0,-.04,.21]);for(const z of[-.12,.12])b.add(tor(.13,.022,PI),'#8d6be0',[0,.36,z])}:PROD[k].f));return m.clone()};
+function carry(r,l){if(r.hand)r.p.g.remove(r.hand);r.hand=null;r.p.carry=l.length>0;if(!l.length)return;const g=new T.Group(),n=min(3,l.length);for(let i=0;i<n;i++){const m=model(l[i]);m.position.set((i-(n-1)/2)*.27,0,i%2*.07);m.scale.setScalar(l[0]==='bag'?.52:.36);g.add(m)}g.position.set(0,.74,.44);r.p.g.add(g);r.hand=g}
+function desk(r,on){if(r.desk){scene.remove(r.desk);r.desk=null}if(!on)return;const g=new T.Group(),n=min(4,r.basket.length);for(let i=0;i<n;i++){const m=model(r.basket[i].k);m.scale.setScalar(.42);m.position.set(0,0,(i-(n-1)/2)*.36);g.add(m)}g.position.set(IX+2.97,1.3,1.5);g.visible=inside;scene.add(g);r.desk=g}
+const drop=r=>{for(const b of r.basket)S.inv[b.k]=(S.inv[b.k]||0)+1;r.basket=[];carry(r,[]);desk(r)},left=r=>r.f.bud*(.5+.5*S.shop)-r.basket.reduce((a,b)=>a+b.p,0);
 const say=(r,t,ic,s=3)=>{r.tag.textContent='';if(ic){const i=new Image;i.src=ICON[ic];i.alt='';r.tag.append(i)}if(t)r.tag.append(t);r.sayT=s};
 function step1(r,dt,sp){const w=r.wp[0];if(!w){r.sp=0;return true}const ox=r.in?0:r.of,dx=w[0]+ox-r.x,dz=w[1]+ox-r.z,d=hypot(dx,dz);if(d<.12){r.wp.shift();if(!r.in&&!r.emp)r.hist.push(w);return!r.wp.length}
-  const m=min(d,sp*dt);r.x+=dx/d*m;r.z+=dz/d*m;let q=atan2(dx,dz)-r.ry;r.ry+=atan2(sin(q),cos(q))*min(1,dt*9);r.sp=sp;return false}
+  if(r.in&&inside){const px=P.x-r.x,pz=P.z-r.z,q=hypot(px,pz);if(q<.8&&(px*dx+pz*dz)>0){sp*=.45;const o=px*dz-pz*dx>0?1:-1;r.x-=dz/d*o*dt*.9;r.z+=dx/d*o*dt*.9}}const m=min(d,sp*dt);r.x+=dx/d*m;r.z+=dz/d*m;let q=atan2(dx,dz)-r.ry;r.ry+=atan2(sin(q),cos(q))*min(1,dt*9);r.sp=sp;return false}
 const face=(r,a,dt)=>{const q=a-r.ry;r.ry+=atan2(sin(q),cos(q))*min(1,dt*7)};
 /* เส้นทางในร้าน เดินตามทางกลางเสมอ */
 const inPath=(r,x,z)=>{const sx=r.x-IX,l=[];const ax=s=>SLOTS.reduce((b,o)=>!o.t&&o.x<0&&abs(o.x+1.5-s)<abs(b-s)?o.x+1.5:b,-1.1);if(r.z<.5)l.push([ax(sx),-3],[ax(sx),1.35]);else if(abs(r.z-1.35)>.5)l.push([sx,r.z],[min(sx,1.2),1.35]);if(z<.5)l.push([ax(x),1.35],[ax(x),-3]);else l.push([min(x,1.2),1.35]);l.push([x,z]);return l.map(p=>loc(...p))};
-function enterShop(r){r.in=1;[r.x,r.z]=loc(0,4.4);r.ry=PI;r.basket=[];r.tries=0;r.wait=0;r.ready=0;r.hist=[];r.p.g.visible=inside;pick(r)}
+function enterShop(r){r.in=1;[r.x,r.z]=loc(0,4.4);r.ry=PI;r.basket=[];r.tries=0;r.wait=0;r.ready=0;r.hist=[];r.no=null;r.pk=0;r.qi=-1;r.p.g.visible=inside;const c=S.cust[FOLK.indexOf(r.f)]||(S.cust[FOLK.indexOf(r.f)]=[0,0]);c[0]++;pick(r)}
 function leave(r){r.st='out';r.wp=inPath(r,0,4.5);r.ready=0}
-function pick(r){const l=[];S.slots.forEach((s,i)=>{if(SLOTS[i]&&s&&s.q>0&&!r.basket.some(b=>b.k===s.k)&&r.no!==s.k)l.push([i,(PROD[s.k].cat===r.f.love?3:1)*(PROD[s.k].cat===S.trend?2:1)])});
-  if(!l.length){if(r.basket.length)return queue(r);if(!r.tries){say(r,'ไม่มีของเลย');S.today.lost++;review(r,'none')}return leave(r)}
+function pick(r){const l=[];let dear=false;S.slots.forEach((s,i)=>{if(SLOTS[i]&&s&&s.q>0&&price(s.k)>left(r)){dear=true;return}if(SLOTS[i]&&s&&s.q>0&&!r.basket.some(b=>b.k===s.k)&&r.no!==s.k)l.push([i,(PROD[s.k].cat===r.f.love?3:1)*(PROD[s.k].cat===S.trend?2:1)])});
+  if(!l.length){if(r.basket.length)return queue(r);if(!r.tries){say(r,dear?'เกินงบแล้ว':'ไม่มีของเลย');lose();review(r,dear?'bud':'none')}return leave(r)}
   let u=Math.random()*l.reduce((a,b)=>a+b[1],0),i=l[0][0];for(const[j,w]of l){u-=w;if(u<=0){i=j;break}}const s=SLOTS[i];r.slot=i;r.st='go';const o=(Math.random()-.5)*.7;r.wp=inPath(r,s.x+(s.t?o:o*1.5),s.t?1.35+o*.4:-3.35);r.tries++}
 function decide(r){const d=S.slots[r.slot];if(!d||!d.q){if(r.tries<3)return pick(r);return r.basket.length?queue(r):leave(r)}
-  const k=d.k,x=price(k)/val(k),pr=1.75-.9*x+r.f.rich+(PROD[k].cat===r.f.love?.12:0)+appeal()/400;
-  if(Math.random()<pr){d.q--;drawSlot(r.slot);r.basket.push({k,p:price(k)});say(r,'',k,4);if(inside)note(880,0,.25,.03);if(r.basket.length<2&&Math.random()<.22+S.shop*.03)pick(r);else queue(r)}
-  else{say(r,'แพงจัง');r.no=k;if(r.tries<2)pick(r);else if(r.basket.length)queue(r);else{S.today.lost++;review(r,'dear',k);leave(r)}}}
+  const k=d.k,x=price(k)/val(k),pr=price(k)>left(r)?0:1.75-.9*x+r.f.rich+(PROD[k].cat===r.f.love?.12:0)+appeal()/400;
+  if(Math.random()<pr){const q=PROD[k].cat===r.f.love?1+floor(Math.random()*r.f.qty):1;for(let n=0;n<q&&d.q>0&&price(k)<=left(r);n++){d.q--;r.basket.push({k,p:price(k)})}
+    drawSlot(r.slot);r.pk++;r.p.reach=.6;r.st='take';r.t=.65;carry(r,r.basket.map(b=>b.k));say(r,r.basket.length>1?'x'+r.basket.length:'',k,4);if(inside)note(880,0,.25,.03)}
+  else{say(r,'แพงจัง');r.no=k;if(r.tries<2)pick(r);else if(r.basket.length)queue(r);else{lose();review(r,'dear',k);leave(r)}}}
 function queue(r){r.st='queue';r.wait=0;Q.push(r);r.qi=-1}
-function checkout(byMe){const r=Q[0];if(!r||!r.ready)return false;Q.shift();let sum=0;for(const b of r.basket){sum+=b.p;S.sold++;S.today.n++}const love=r.basket.some(b=>PROD[b.k].cat===r.f.love),tip=byMe&&r.wait<14?max(1,Math.round(sum*.1)):0;S.coin+=sum+tip;S.today.sales+=sum+tip;S.rep+=r.basket.length+(love?1:0);hud();
-  if(byMe||inside){toast(`${r.f.n}จ่าย ${sum}${tip?` ทิป ${tip}`:''}`,'coin');sfx('ok')}r.p.cheer=.9;if(byMe)me.cheer=.5;say(r,love?'ถูกใจมาก!':'ขอบคุณนะ');if(love||Math.random()<.4)review(r,love?'love':'ok',r.basket[0].k);r.basket=[];leave(r);return true}
+const total=r=>r.basket.reduce((a,b)=>a+b.p,0);
+function checkout(byMe){const r=Q[0];if(!r||!r.ready)return false;Q.shift();const sum=total(r),keys=r.basket.map(b=>b.k),love=keys.some(k=>PROD[k].cat===r.f.love),tip=byMe&&r.wait<14?max(1,Math.round(sum*.1)):0;
+  sale(keys,sum+tip);S.rep+=keys.length+(love?1:0);S.cust[FOLK.indexOf(r.f)][1]+=sum+tip;
+  if(byMe||inside){receipt(r,sum,tip,byMe);sfx('ok')}r.p.cheer=.9;if(byMe)me.cheer=.5;say(r,love?'ถูกใจมาก!':'ขอบคุณนะ');if(love||Math.random()<.4)review(r,love?'love':'ok',keys[0]);r.basket=[];desk(r);carry(r,['bag']);leave(r);save();return true}
+let payT=0;
+function receipt(r,sum,tip,byMe){const c={};for(const b of r.basket){const x=c[b.k]||(c[b.k]=[0,b.p]);x[0]++}const el=$('pay');el.innerHTML=`<b>${r.f.n}จ่ายเงินแล้ว</b>${Object.entries(c).map(([k,[n,p]])=>`<div><img src="${ICON[k]}" alt=""><span>${PROD[k].n} x${n}</span><i>${n*p}</i></div>`).join('')}${tip?`<div><span>ทิปบริการไว</span><i>${tip}</i></div>`:''}<div class="sum"><span>รวม</span><i>+${sum+tip}</i></div>`;el.hidden=false;clearTimeout(payT);payT=setTimeout(()=>el.hidden=true,byMe?3200:2200);
+  /* เหรียญลอยจากเคาน์เตอร์เข้ากระเป๋าเงิน */
+  tv.set(IX+3,1.5,1.5).project(cam);const x=clamp((tv.x*.5+.5)*innerWidth,20,innerWidth-20),y=clamp((-tv.y*.5+.5)*innerHeight,20,innerHeight-20),q=$('i-coin').getBoundingClientRect();for(let i=0;i<5;i++){const m=new Image;m.src=ICON.coin;m.className='fly';m.alt='';$('hud').append(m);const a=m.animate?.([{transform:`translate(${x+(i-2)*14}px,${y}px) scale(.6)`},{transform:`translate(${x+(i-2)*26}px,${y-50}px) scale(1)`,offset:.35},{transform:`translate(${q.left}px,${q.top}px) scale(.8)`}],{duration:620+i*70,easing:'ease-in-out'});if(a)a.onfinish=()=>m.remove();setTimeout(()=>m.remove(),1100)}}
 function tickFolk(dt){
   /* ลูกค้าใหม่: ชื่อเสียง ความน่าเข้า และของบนชั้นเรียกคน */
   if(S.open){spawnC-=dt;if(spawnC<=0){const inN=RES.filter(r=>r.in||r.go).length,lim=min(8,3+S.shop);if(inN<lim){const c=RES.filter(r=>!r.in&&!r.go),r=c[floor(Math.random()*c.length)];if(r){if(inside)enterShop(r);else{const c2=c.slice().sort((a,b)=>hypot(a.x+4,a.z)-hypot(b.x+4,b.z)),r=c2[0];r.go=1;r.rest=0;if(hypot(r.x-P.x,r.z-P.z)>17&&hypot(P.x+4,P.z-.6)>15){[r.x,r.z]=RT[1][0];r.hist=[];r.wp=[];}if(!r.home)r.wp=[...r.hist].reverse();r.hist=[]}}}spawnC=max(3.6,11-S.shop*.9-min(S.rep,300)*.009-appeal()*.02)*(.75+Math.random()*.5)}}
@@ -721,14 +760,16 @@ function tickFolk(dt){
     if(r.in){
       if(r.st==='go'){if(step1(r,dt,2.3)){r.st='look';r.t=1.2+Math.random()*1.4}}
       else if(r.st==='look'){r.sp=0;const s=SLOTS[r.slot];face(r,atan2(IX+s.x-r.x,s.z-r.z),dt);r.t-=dt;if(r.t<0)decide(r)}
-      else if(r.st==='queue'){if(step1(r,dt,2.3)){face(r,PI/2,dt);if(r.qi===0){if(!r.ready){r.ready=1;if(inside&&!cash)note(1319,0,.5,.05)}}}r.wait+=dt;if(r.qi===0&&r.ready&&!cash&&!(r.sayT>0))say(r,'คิดเงินด้วยจ้า','coin',2);
-        if(r.wait>70){Q.splice(Q.indexOf(r),1);for(const b of r.basket)S.inv[b.k]=(S.inv[b.k]||0)+1;r.basket=[];S.today.lost++;S.rep=max(0,S.rep-1);say(r,'รอนานจัง');review(r,'slow');leave(r)}}
-      else if(r.st==='out'&&step1(r,dt,2.5)){r.in=0;r.x=DOOR.x+.4;r.z=DOOR.z;r.hist=[];r.home=0;r.wp=[...RT[1]].reverse();r.no=null}
+      else if(r.st==='take'){r.sp=0;r.t-=dt;if(r.t<0){if(S.open&&r.pk<2&&r.tries<4&&Math.random()<.22+S.shop*.03)pick(r);else queue(r)}}
+      else if(r.st==='queue'){if(step1(r,dt,2.3)){face(r,PI/2,dt);if(r.qi===0){if(!r.ready){r.ready=1;r.wait=0;carry(r,[]);desk(r,1);if(inside&&!cash)note(1319,0,.5,.05)}}}r.wait+=dt;if(r.qi===0&&r.ready&&!cash&&!(r.sayT>0))say(r,`รวม ${total(r)}`,'coin',2);
+        if(r.wait>r.f.pat+(r.ready?0:25)){Q.splice(Q.indexOf(r),1);drop(r);lose();S.rep=max(0,S.rep-1);say(r,'รอนานจัง');review(r,'slow');leave(r)}}
+      else if(r.st==='out'&&step1(r,dt,2.5)){r.in=0;r.x=DOOR.x+.4;r.z=DOOR.z;r.hist=[];r.home=0;r.wp=[...RT[1]].reverse();r.no=null;r.bagT=14}
     }else if(r.rest>0){r.rest-=dt;r.sp=0}
     else if(step1(r,dt,r.go?3.3:1.7)){
       if(r.toShop){r.toShop=0;r.go=0;if(S.open)enterShop(r);else{r.wp=[...RT[1]].reverse();r.hist=[]}}
       else if(hypot(r.x,r.z)<5.8){r.hist=[];if(r.go){r.toShop=1;r.home=1;r.wp=[...arc(r.x,r.z,RT[1][0]),...RT[1]]}else{const q=RT[[0,2,3,4,5][floor(Math.random()*5)]];r.home=0;r.wp=[...arc(r.x,r.z,q),...q]}}
       else{r.rest=r.go?0:2+Math.random()*4;r.wp=[...r.hist].reverse();r.hist=[];if(!r.wp.length)r.wp=[[4.15,0]]}}
+    if(r.bagT>0&&!r.in){r.bagT-=dt;if(r.bagT<=0)carry(r,[])}
     place(r,dt)}
 }
 function place(r,dt){const v=!!r.in===inside;r.p.g.visible=v;if(r.sayT>0)r.sayT-=dt;if(!v){if(r.tag)r.tag.hidden=true;return}r.p.g.position.set(r.x,H(r.x,r.z)+.02,r.z);r.p.g.rotation.y=r.ry;animate(r.p,dt,r.sp,false);if(r.tag)tagAt(r.tag,r.x,2.3,r.z,r.sayT>0)}
@@ -740,14 +781,14 @@ function drawStaff(){for(const id in EMP){if(S.emp[id]&&!STAFF[id]){const p=pers
 const craftable=(k,n=1)=>Object.entries(PROD[k].need).every(([i,q])=>has(i)>=q*n);
 function tickStaff(dt){const work=hours();for(const id in STAFF){const s=STAFF[id],lv=S.emp[id];
   if(id==='mino')face(s,-PI/2,dt);
-  if(id==='toffee'){if(step1(s,dt,2.6)&&work){s.t+=dt;if(s.job!=null){const i=s.job;s.job=null;if(S.slots[i]&&fillSlot(i,1+lv)&&inside)note(587,0,.2,.03)}else if(s.t>5-lv){s.t=0;let i=S.slots.findIndex((d,i)=>SLOTS[i]&&d&&d.q<CAP-1&&S.inv[d.k]>0);if(i<0){i=S.slots.findIndex((d,i)=>SLOTS[i]&&(!d||!d.q));const k=freeProd();if(i>=0&&k&&!shelf(k))S.slots[i]={k,q:0};else i=-1}if(i>=0){const q=SLOTS[i];s.job=i;s.wp=inPath(s,q.x+.4,q.t?1.35:-3.3)}}}}
-  if(id==='elda'){face(s,atan2(1.2,-.3),dt);if(work){s.t+=dt;if(s.t>20-lv*4){s.t=0;const k=Object.keys(PROD).filter(k=>!PROD[k].rare&&open1(k)&&craftable(k)&&shelf(k)+(S.inv[k]||0)<10).sort((a,b)=>shelf(a)+(S.inv[a]||0)-shelf(b)-(S.inv[b]||0))[0];if(k){for(const[i,q]of Object.entries(PROD[k].need))take(i,q);S.inv[k]=(S.inv[k]||0)+2;s.p.cheer=.8;if(inside)toast(`เอลดาทำ${PROD[k].n} +2`,k)}}}}
-  if(id==='brook'){if(work){s.t+=dt;const T=20-lv*4;if(s.t>T){s.t=0;const l=['shroom','herb','herb','shroom','star','crystal','shell'],k=l[floor(Math.random()*l.length)];if(k==='star')S.star++;else S.inv[k]=(S.inv[k]||0)+1;hud();if(inside)toast(`บรุคเจอ${ITEMS[k].n} +1`,k)}s.away=s.t>2.5&&s.t<T-2.5}else s.away=0}
+  if(id==='toffee'){if(step1(s,dt,2.6)&&work){s.t+=dt;if(s.job!=null){const i=s.job;s.job=null;if(S.slots[i]&&fillSlot(i,1+lv)&&inside)note(587,0,.2,.03)}else if(s.t>5-lv){s.t=0;let i=S.slots.findIndex((d,i)=>SLOTS[i]&&d&&d.q<(d.m||CAP)&&S.inv[d.k]>0);if(i<0){i=S.slots.findIndex((d,i)=>SLOTS[i]&&(!d||!d.q));const k=freeProd();if(i>=0&&k&&!shelf(k))S.slots[i]={k,q:0};else i=-1}if(i>=0){const q=SLOTS[i];s.job=i;s.wp=inPath(s,q.x+.4,q.t?1.35:-3.3)}}}}
+  if(id==='elda'){face(s,atan2(1.2,-.3),dt);if(work){s.t+=dt;if(s.t>20-lv*4){s.t=0;const k=Object.keys(PROD).filter(k=>!PROD[k].rare&&open1(k)&&craftable(k)&&shelf(k)+(S.inv[k]||0)<10&&used()+2<=room0()).sort((a,b)=>shelf(a)+(S.inv[a]||0)-shelf(b)-(S.inv[b]||0))[0];if(k){for(const[i,q]of Object.entries(PROD[k].need))take(i,q);S.inv[k]=(S.inv[k]||0)+2;s.p.cheer=.8;if(inside)toast(`เอลดาทำ${PROD[k].n} +2`,k)}}}}
+  if(id==='brook'){if(work){s.t+=dt;const T=20-lv*4;if(s.t>T){s.t=0;if(used()<room0()){const l=['shroom','herb','herb','shroom','star','crystal','shell'],k=l[floor(Math.random()*l.length)];if(k==='star')S.star++;else S.inv[k]=(S.inv[k]||0)+1;hud();if(inside)toast(`บรุคเจอ${ITEMS[k].n} +1`,k)}}s.away=s.t>2.5&&s.t<T-2.5}else s.away=0}
   s.in=s.away?0:1;if(s.away)s.p.g.visible=false;else place(s,dt)}}
 
 /* ---------- วันและบัญชี ---------- */
 function closeDay(show=true){if(S.today.closed)return;S.open=0;const t=S.today;t.closed=1;t.wage=0;const quit=[];
-  for(const id in S.emp){if(!S.emp[id])continue;const w=wage(id);if(S.coin>=w){S.coin-=w;t.wage+=w}else{S.emp[id]=0;quit.push(EMP[id].n)}}
+  for(const id in S.emp){if(!S.emp[id])continue;const w=wage(id);if(S.coin>=w){S.coin-=w;t.wage+=w;S.tot.wage+=w}else{S.emp[id]=0;quit.push(EMP[id].n)}}
   drawStaff();t.day=S.day;S.hist.unshift({...t});S.hist.length=min(S.hist.length,7);hud();save();if(show&&!F&&!BR){stopBuild();reportSheet(quit)}}
 const wage=id=>Math.round(EMP[id].wage*(1+.5*((S.emp[id]||1)-1)));
 function newDay(){S.day++;S.today=newToday();S.trend=Object.keys(CAT)[floor(Math.random()*3)];toast(`วันที่ ${S.day} · วันนี้คนตามหา${CAT[S.trend]}`);spawnRare();save()}
@@ -755,14 +796,14 @@ const profit=t=>t.sales-t.buy-t.other-(t.wage||0);
 const rows=t=>`<div class="led"><span>ขายได้ ${t.n} ชิ้น</span><b>+${t.sales}</b><span>ซื้อวัตถุดิบ</span><b>-${t.buy}</b><span>ค่าจ้าง</span><b>-${t.wage||0}</b><span>ของแต่งและลงทุน</span><b>-${t.other}</b><span class="tot">กำไรสุทธิ</span><b class="tot">${profit(t)}</b></div>`;
 function reportSheet(quit=[]){const t=S.hist[0];sfx('ok');sheet(`ปิดร้านวันที่ ${t.day}`,`${rows(t)}<p>${t.lost?`ลูกค้ากลับไปมือเปล่า ${t.lost} คน ดูเหตุผลได้ในหน้าร้าน`:'ไม่มีลูกค้ากลับไปมือเปล่าเลย'}</p>${quit.length?`<p>เงินไม่พอจ่ายค่าจ้าง ${quit.join(' ')} จึงลาออก</p>`:''}<div class="acts"><button class="btn" data-a="x">เรียบร้อย</button></div>`)}
 function bed(){if(S.today.closed)return wake();sheet('เข้านอน',`<p>ตอนนี้ ${hm(S.time)} น. ถ้านอนเลย ร้านจะปิดและสรุปบัญชีวันนี้</p><div class="acts"><button class="btn" data-a="z">ปิดร้านแล้วนอน</button></div>`,{z(){closeSheet();closeDay(false);wake(1)}})}
-function wake(rep){Q.length=0;for(const r of RES)if(r.in){for(const b of r.basket)S.inv[b.k]=(S.inv[b.k]||0)+1;r.basket=[];r.in=0;r.x=DOOR.x+.4;r.z=DOOR.z;r.hist=[];r.home=0;r.sayT=0;r.wp=[...RT[1]].reverse()}S.time=.3;newDay();if(rep)reportSheet()}
+function wake(rep){Q.length=0;for(const r of RES)if(r.in){drop(r);r.in=0;r.x=DOOR.x+.4;r.z=DOOR.z;r.hist=[];r.home=0;r.sayT=0;r.wp=[...RT[1]].reverse()}S.time=.3;newDay();if(rep)reportSheet()}
 
 /* ---------- ปรุงยาและประดิษฐ์ ---------- */
 let BR=null;
 const needs=(k,n=1)=>Object.entries(PROD[k].need).map(([i,q])=>`<span class="nd ${has(i)>=q*n?'':'no'}"><img src="${ICON[i]}" alt="">${ITEMS[i].n} ${has(i)}/${q*n}</span>`).join('');
 function craftSheet(st){const l=Object.keys(PROD).filter(k=>PROD[k].st===st),name=st==='pot'?'หม้อปรุงยา':'โต๊ะประดิษฐ์';
   sheet(name,`<p>1 ชุดได้ 2 ชิ้น กดตรงจังหวะได้เพิ่มอีก</p>${l.map(k=>open1(k)?`<div class="rc"><img src="${ICON[k]}" alt=""><div><b>${PROD[k].n}</b> <small>${CAT[PROD[k].cat]} · มูลค่า ${Math.round(val(k))} · มี ${(S.inv[k]||0)+shelf(k)}</small><div>${needs(k)}</div></div><div class="two"><button class="btn sm" data-a="m:${k}:1" ${craftable(k)?'':'disabled'}>ทำ 1</button><button class="btn alt sm" data-a="m:${k}:3" ${craftable(k,3)?'':'disabled'}>ทำ 3</button></div></div>`:`<div class="rc lock"><img src="${ICON[k]}" alt=""><div><b>สูตรลับ</b><small>${lockT(k)}</small></div></div>`).join('')}`,{m:(k,n)=>{closeSheet();brew(k,+n)}})}
-function brew(k,n){for(const[i,q]of Object.entries(PROD[k].need))take(i,q*n);BR={k,n,hit:0,round:0,s:0,t:8};zoneNew();P.sp=0;$('fish').hidden=false;$('bar').hidden=false;const pot=PROD[k].st==='pot';$('fmsg').textContent=pot?'คนหม้อตอนเข็มอยู่ในแถบเขียว':'ลงมือตอนเข็มอยู่ในแถบเขียว';P.ry=pot?atan2(IX+3.6-P.x,-3.3-P.z):atan2(IX+4.8-P.x,-.9-P.z)}
+function brew(k,n){const use=Object.entries(PROD[k].need).reduce((a,[i,q])=>a+(i==='star'?0:q*n),0);if(!fits(n*2+2-use))return;for(const[i,q]of Object.entries(PROD[k].need))take(i,q*n);BR={k,n,hit:0,round:0,s:0,t:8};zoneNew();P.sp=0;$('fish').hidden=false;$('bar').hidden=false;const pot=PROD[k].st==='pot';$('fmsg').textContent=pot?'คนหม้อตอนเข็มอยู่ในแถบเขียว':'ลงมือตอนเข็มอยู่ในแถบเขียว';P.ry=pot?atan2(IX+3.6-P.x,-3.3-P.z):atan2(IX+4.8-P.x,-.9-P.z)}
 function zoneNew(){BR.w=.22;BR.z=.2+Math.random()*.6;$('zone').style.cssText=`left:${(BR.z-BR.w/2)*100}%;width:${BR.w*100}%`}
 function stir(){const ok=abs(BR.m-BR.z)<BR.w/2+.015;if(ok)BR.hit++;sfx(ok?'get':'no');me.cheer=.35;if(++BR.round>1)endBrew();else{$('fmsg').textContent=ok?'เยี่ยม! อีกครั้ง':'พลาดนิดเดียว อีกครั้ง';zoneNew()}}
 function endBrew(){const{k,n,hit}=BR;BR=null;$('fish').hidden=true;give(k,n*2+hit);S.made+=n*2+hit;if(hit===2)toast('จังหวะสมบูรณ์แบบ');sfx('ok');me.cheer=1;save()}
@@ -770,16 +811,26 @@ function tickBrew(dt){if(BR){BR.s+=dt;BR.t-=dt;BR.m=.5-.5*cos(BR.s*2.6);$('mark'
   const t=U.t.value,act=BR&&PROD[BR.k].st==='pot';bub.forEach(m=>{const u=(t*(act?1.3:.5)+m.userData.o)%1.4/1.4,a=m.userData.o*2.3;m.position.set(cos(a)*.42,1.2+u*(act?1.1:.5),sin(a)*.42);m.scale.setScalar((1-u)*(act?1.5:1)+.01)})}
 
 /* ---------- หน้าจอจัดการร้าน ---------- */
-function slotSheet(i){const d=S.slots[i],inv=Object.keys(PROD).filter(k=>S.inv[k]>0);
-  sheet('ชั้นวาง '+(i+1),`${d?`<div class="rc"><img src="${ICON[d.k]}" alt=""><div><b>${PROD[d.k].n}</b><small>บนชั้น ${d.q}/${CAP} · ในกระเป๋า ${S.inv[d.k]||0}</small></div><div class="two"><button class="btn sm" data-a="fill" ${d.q<CAP&&S.inv[d.k]>0?'':'disabled'}>เติม</button><button class="btn alt sm" data-a="out">เอาออก</button></div></div>${priceRow(d.k)}`:'<p>ชั้นนี้ยังว่าง เลือกสินค้ามาวางได้เลย</p>'}<h3>${d?'เปลี่ยนสินค้า':'สินค้าในกระเป๋า'}</h3>${inv.length?`<div class="grid">${inv.map(k=>card(k,PROD[k].n,'มี '+S.inv[k],'set:'+k)).join('')}</div>`:'<p>ยังไม่มีสินค้า ปรุงที่หม้อหรือโต๊ะประดิษฐ์ก่อน</p>'}`,
-   {fill(){fillSlot(i);slotSheet(i)},out(){clearSlot(i);S.slots[i]=null;drawSlot(i);slotSheet(i)},set(k){clearSlot(i);S.slots[i]={k,q:0};fillSlot(i);sfx('ok');slotSheet(i)},...priceB(()=>slotSheet(i))})}
+function slotSheet(i){const d=S.slots[i],inv=Object.keys(PROD).filter(k=>S.inv[k]>0),n=d?S.inv[d.k]||0:0;
+  sheet((SLOTS[i].t?'โต๊ะโชว์ ':'ชั้นวาง ')+(i+1),`${d?`<div class="rc"><img src="${ICON[d.k]}" alt=""><div><b>${PROD[d.k].n}</b><small>${CAT[PROD[d.k].cat]} · ในคลัง ${n}</small></div><div class="pr"><button class="x" data-a="less" aria-label="วางน้อยลง" ${d.q?'':'disabled'}>-</button><div><b>วาง ${d.q}/${CAP}</b><small>จำนวนที่โชว์</small></div><button class="x" data-a="more" aria-label="วางเพิ่ม" ${n&&d.q<CAP?'':'disabled'}>+</button></div></div><div class="rc"><div><b>ราคาขาย</b><small>มูลค่าตลาดวันนี้ ${Math.round(val(d.k))}</small></div>${priceRow(d.k)}</div><div class="acts"><button class="btn sm" data-a="fill" ${d.q<CAP&&n?'':'disabled'}>เติมเต็ม</button><button class="btn alt sm" data-a="out">เก็บออกทั้งหมด</button></div>`:'<p>จุดนี้ยังว่าง เลือกสินค้ามาวางได้เลย</p>'}${inv.length?catOf(inv).map(([c,l])=>`<h3>${CAT[c]}</h3><div class="grid">${l.map(k=>card(k,PROD[k].n,'มี '+S.inv[k],'set:'+k)).join('')}</div>`).join(''):'<p>ในคลังไม่มีสินค้า ปรุงที่หม้อหรือโต๊ะประดิษฐ์ก่อน</p>'}`,
+   {more(){d.m=d.q+1;fillSlot(i,1);slotSheet(i)},less(){d.q--;d.m=max(1,d.q);S.inv[d.k]=(S.inv[d.k]||0)+1;drawSlot(i);slotSheet(i)},fill(){d.m=CAP;fillSlot(i);slotSheet(i)},out(){clearSlot(i);S.slots[i]=null;drawSlot(i);slotSheet(i)},set(k){clearSlot(i);S.slots[i]={k,q:0};fillSlot(i);sfx('ok');slotSheet(i)},...priceB(()=>slotSheet(i))},'s'+i)}
 const clearSlot=i=>{const d=S.slots[i];if(d&&d.q)S.inv[d.k]=(S.inv[d.k]||0)+d.q};
 const priceRow=k=>`<div class="pr"><button class="x" data-a="dn:${k}" aria-label="ลดราคา">-</button><div><b>${price(k)} เหรียญ</b><small>${ptag(k)}</small></div><button class="x" data-a="up:${k}" aria-label="เพิ่มราคา">+</button></div>`;
 const priceB=f=>{const ch=(k,s)=>{const b=PROD[k].base,st=max(1,Math.round(b*.05));S.price[k]=clamp(price(k)+s*st,Math.round(b*.5),Math.round(b*2.5));f()};return{up:k=>ch(k,1),dn:k=>ch(k,-1)}};
-const TABS={home:'ภาพรวม',stock:'สินค้า',emp:'พนักงาน',up:'ขยาย',rank:'อันดับ'};
+const TABS={home:'ภาพรวม',stat:'สถิติ',stock:'สินค้า',cust:'ลูกค้า',emp:'พนักงาน',up:'ขยาย',rank:'อันดับ'};
+let catF='all';
 function manage(tab='home'){const nx=SHOPLV[S.shop+1];let h='',B={};
-  if(tab==='home'){const t=S.today;h=`<p>เลเวล ${S.shop} · ชื่อเสียง ${S.rep} · ความน่าเข้า ${appeal()}/80<br>วันนี้คนตามหา <b>${CAT[S.trend]}</b> จ่ายได้มากขึ้น 25%</p><div class="acts"><button class="btn" data-a="op">${S.open?'ปิดร้าน':'เปิดร้าน'}</button></div><h3>บัญชีวันที่ ${t.day||S.day}</h3>${rows(t)}<h3>เสียงจากลูกค้า</h3>${S.rev.length?S.rev.map(([i,t,k])=>FOLK[i]&&REV[t]?`<p class="rev"><b>${FOLK[i].n}</b> ${REV[t](PROD[k]?k:'heal')}</p>`:'').join(''):'<p>ยังไม่มีใครรีวิว</p>'}${S.hist.length?`<h3>กำไรย้อนหลัง</h3><div class="led">${S.hist.map(t=>`<span>วันที่ ${t.day} ขาย ${t.n} ชิ้น</span><b>${profit(t)}</b>`).join('')}</div>`:''}`;B={op(){toggleOpen();manage()}}}
-  if(tab==='stock'){const l=Object.keys(PROD).filter(k=>open1(k)||S.inv[k]>0);h=`<div class="acts"><button class="btn" data-a="all">เติมทุกชั้น</button></div><p>ชั้นวาง ${SLOTS.length} จุด จุดละ ${CAP} ชิ้น</p>${l.map(k=>`<div class="rc"><img src="${ICON[k]}" alt=""><div><b>${PROD[k].n}</b><small>บนชั้น ${shelf(k)} · กระเป๋า ${S.inv[k]||0}</small></div>${priceRow(k)}</div>`).join('')}`;B={all(){const n=fillAll();toast(n?`เติมของขึ้นชั้น ${n} ชิ้น`:'ไม่มีอะไรให้เติม');sfx(n?'ok':'no');manage('stock')},...priceB(()=>manage('stock'))}}
+  const tile=(n,v,c='')=>`<div class="${c}"><small>${n}</small><b>${v}</b></div>`,inS=RES.filter(r=>r.in&&r.st!=='out').length,t=S.today;
+  if(tab==='home'){const s=S.open?'เปิดรับลูกค้าอยู่':inS?'ปิดแล้ว กำลังส่งลูกค้าที่เหลือ':hours()?'ปิดอยู่ เปิดได้เลย':'นอกเวลาทำการ';
+   h=`<div class="rc"><div><b>${s}</b><small>ในร้าน ${inS} คน · รอจ่าย ${Q.length} · เปิดได้ ${hm(T0)} ถึง ${hm(T1)} น.</small></div><button class="btn sm" data-a="op">${S.open?'ปิดร้าน':'เปิดร้าน'}</button></div>
+   <div class="tiles">${tile('เงินคงเหลือ',S.coin)}${tile('รายได้วันนี้',t.sales)}${tile('ขายวันนี้',t.n+' ชิ้น')}${tile('กำไรวันนี้',profit(t),profit(t)<0?'neg':'')}${tile('ของบนชั้น',S.slots.reduce((a,d)=>a+(d?d.q:0),0))}${tile('ชื่อเสียง',S.rep)}</div>
+   <p>วันนี้คนตามหา <b>${CAT[S.trend]}</b> จ่ายได้มากขึ้น 25% · ความน่าเข้า ${appeal()}/80</p><h3>เสียงจากลูกค้า</h3>${S.rev.length?S.rev.map(([i,t,k])=>FOLK[i]&&REV[t]?`<p class="rev"><b>${FOLK[i].n}</b> ${REV[t](PROD[k]?k:'heal')}</p>`:'').join(''):'<p>ยังไม่มีใครรีวิว</p>'}`;B={op(){toggleOpen();manage()}}}
+  if(tab==='stat'){const o=S.tot,cost=o.buy+o.wage+o.other,top=Object.entries(S.pop).filter(([k])=>PROD[k]).sort((a,b)=>b[1]-a[1]).slice(0,5),stock=Object.keys(PROD).reduce((a,k)=>a+(S.inv[k]||0)+shelf(k),0);
+   h=`<div class="tiles">${tile('รายได้รวม',o.rev)}${tile('ค่าใช้จ่ายรวม',cost)}${tile('กำไรสุทธิรวม',o.rev-cost,o.rev<cost?'neg':'')}${tile('ขายแล้ว',S.sold+' ชิ้น')}${tile('จำนวนบิล',o.tx)}${tile('สินค้าคงเหลือ',stock+' ชิ้น')}</div>
+   <h3>สินค้าขายดี</h3>${top.length?top.map(([k,n],i)=>`<div class="rc"><img src="${ICON[k]}" alt=""><div><b>${i+1}. ${PROD[k].n}</b><small>${CAT[PROD[k].cat]} · เหลือ ${(S.inv[k]||0)+shelf(k)}</small></div><b>${n} ชิ้น</b></div>`).join(''):'<p>ขายชิ้นแรกแล้วจะเห็นอันดับตรงนี้</p>'}
+   <h3>บัญชีวันที่ ${t.day||S.day}</h3>${rows(t)}<h3>ค่าใช้จ่ายรวมทั้งหมด</h3><div class="led"><span>ซื้อวัตถุดิบ</span><b>${o.buy}</b><span>ค่าจ้าง</span><b>${o.wage}</b><span>ของแต่งและลงทุน</span><b>${o.other}</b></div>${S.hist.length?`<h3>ย้อนหลัง ${S.hist.length} วัน</h3><div class="led tri"><span>วัน</span><b>รายได้</b><b>กำไร</b>${S.hist.map(t=>`<span>วันที่ ${t.day}</span><b>${t.sales}</b><b>${profit(t)}</b>`).join('')}</div>`:''}`}
+  if(tab==='stock'){const all=Object.keys(PROD).filter(k=>open1(k)||S.inv[k]>0||shelf(k)),l=all.filter(k=>catF==='all'||PROD[k].cat===catF);h=`<div class="acts"><button class="btn sm" data-a="all">เติมทุกชั้น</button></div>${storeBar()}${chips({all:'ทั้งหมด',...CAT},catF,'c')}${l.map(k=>`<div class="rc"><img src="${ICON[k]}" alt=""><div><b>${PROD[k].n}</b><small>${CAT[PROD[k].cat]} · บนชั้น ${shelf(k)} · คลัง ${S.inv[k]||0}</small></div>${priceRow(k)}</div>`).join('')||'<p>ยังไม่มีสูตรในหมวดนี้ ขยายร้านหรือสนิทกับชาวเมืองเพิ่ม</p>'}`;B={all(){const n=fillAll();toast(n?`เติมของขึ้นชั้น ${n} ชิ้น`:'ไม่มีอะไรให้เติม');sfx(n?'ok':'no');manage('stock')},c(c){catF=c;manage('stock')},big(){growStore();manage('stock')},...priceB(()=>manage('stock'))}}
+  if(tab==='cust'){h=`<p>รู้จักลูกค้าแต่ละคน แล้ววางของให้ตรงใจ</p>${FOLK.map((f,i)=>{const c=S.cust[i]||[0,0];return`<div class="rc"><div><b>${f.n}</b><small>ชอบ${CAT[f.love]} · งบราว ${Math.round(f.bud*(.5+.5*S.shop))} ต่อครั้ง</small><small>${f.t}</small></div><div class="num"><b>${c[1]}</b><small>มา ${c[0]} ครั้ง</small></div></div>`}).join('')}`}
   if(tab==='emp'){const n=Object.values(S.emp).filter(Boolean).length;h=`<p>จ้างได้ ${n}/${min(4,S.shop)} คนในร้านเลเวลนี้ จ่ายค่าจ้างตอนปิดร้าน ถ้าเงินไม่พอพนักงานจะลาออก</p>${Object.entries(EMP).map(([id,e])=>{const v=S.emp[id]||0,c=Math.round(e.hire*v*1.5);return`<div class="rc"><div><b>${e.n}</b> <small>${e.job}${v?` ระดับ ${v}`:''} · ค่าจ้าง ${wage(id)} ต่อวัน</small><p class="sm">${e.d}</p></div><div class="two">${v?`${v<3?`<button class="btn sm" data-a="tr:${id}" ${S.coin<c?'disabled':''}>ฝึก ${c}</button>`:''}<button class="btn alt sm" data-a="fire:${id}">เลิกจ้าง</button>`:`<button class="btn sm" data-a="hire:${id}" ${S.coin<e.hire||n>=min(4,S.shop)?'disabled':''}>จ้าง ${e.hire}</button>`}</div></div>`}).join('')}`;
     B={hire(id){spend(EMP[id].hire);S.emp[id]=1;drawStaff();sfx('big');toast(`${EMP[id].n}เริ่มงานแล้ว`);manage('emp')},tr(id){spend(Math.round(EMP[id].hire*S.emp[id]*1.5));S.emp[id]++;sfx('ok');manage('emp')},fire(id){S.emp[id]=0;drawStaff();manage('emp')}}}
   if(tab==='up'){h=`<p><b>${SHOPLV[S.shop].n}</b> เลเวล ${S.shop}</p>${nx?`<h3>ขั้นต่อไป: ${nx.n}</h3><div class="led"><span>ชื่อเสียง</span><b>${S.rep}/${nx.r}</b><span>เหรียญ</span><b>${S.coin}/${nx.c}</b></div><p>${S.shop<4?'ร้านกว้างขึ้น ชั้นวางเพิ่ม 3 จุด จ้างพนักงานเพิ่มได้ 1 คน':'สินค้าทุกชิ้นมีมูลค่าเพิ่ม 15% และตราดาวราชสำนักบนหลังคา'} ลูกค้ามาถี่ขึ้น</p>${Object.keys(PROD).filter(k=>PROD[k].lv===S.shop+1).map(k=>`<span class="nd"><img src="${ICON[k]}" alt="">${PROD[k].n}</span>`).join('')}<div class="acts"><button class="btn" data-a="go" ${S.rep>=nx.r&&S.coin>=nx.c?'':'disabled'}>ขยายร้าน ${nx.c} เหรียญ</button></div>`:'<p>ร้านของคุณยิ่งใหญ่ที่สุดใน ELARIA แล้ว</p>'}`;B={go:upgrade}}
@@ -788,7 +839,7 @@ function manage(tab='home'){const nx=SHOPLV[S.shop+1];let h='',B={};
 function upgrade(){const nx=SHOPLV[S.shop+1];if(!nx||S.rep<nx.r||S.coin<nx.c)return;spend(nx.c);S.shop++;closeSheet();
   buildRoom();drawExt();for(const q of[...placed])if(q.o.x>200&&q.o.k!=='rug'&&lane(q.o.x,q.o.z)||q.o.x>200&&icols.some(c=>c!==q.c&&c.hw===undefined&&hypot(c.x-q.o.x,c.z-q.o.z)<c.r))unplace(q);checkRecipes();sfx('big');me.cheer=2;toast(`ร้านเลเวล ${S.shop}: ${nx.n}`,'star');save()}
 function menu(){sheet('เมนู',`<div class="acts"><button class="btn alt" data-a="snd">${mute?'เปิดเสียง':'ปิดเสียง'}</button></div><h3>สำรองเซฟ</h3><p>เซฟเก็บในเบราว์เซอร์นี้เอง คัดลอกรหัสเก็บไว้ หรือวางรหัสเพื่อกู้คืน</p><textarea id="code" rows="3" aria-label="รหัสเซฟ"></textarea><div class="acts"><button class="btn" data-a="cp">คัดลอกรหัส</button><button class="btn alt" data-a="im">กู้คืนจากรหัส</button></div><h3>เริ่มใหม่</h3><div class="acts"><button class="btn alt" data-a="rs">ลบเซฟแล้วเริ่มใหม่</button></div>`,
-  {snd(){mute=!mute;if(!mute)sfx('tap');menu()},cp(){save();const c=$('code');c.value=btoa(unescape(encodeURIComponent(JSON.stringify(S))));c.select();Promise.resolve(navigator.clipboard?.writeText(c.value)).then(()=>toast('คัดลอกแล้ว')).catch(()=>toast('กดค้างที่รหัสเพื่อคัดลอก'))},
+  {snd(){mute=!mute;if(!mute)sfx('tap');menu()},cp(){save();const c=$('code');c.value=btoa(unescape(encodeURIComponent(JSON.stringify(snap()))));c.select();Promise.resolve(navigator.clipboard?.writeText(c.value)).then(()=>toast('คัดลอกแล้ว')).catch(()=>toast('กดค้างที่รหัสเพื่อคัดลอก'))},
    im(){try{const d=JSON.parse(decodeURIComponent(escape(atob($('code').value.trim()))));if(!d||typeof d.coin!=='number'||!Array.isArray(d.slots))throw 0;wipe=1;localStorage.setItem(SAVE,JSON.stringify(d));location.reload()}catch{wipe=0;sfx('no');toast('รหัสไม่ถูกต้อง')}},
    rs(){sheet('ลบเซฟจริงไหม','<p>ร้าน เงิน และของทั้งหมดจะหายไป กู้คืนไม่ได้ถ้าไม่มีรหัสสำรอง</p><div class="acts"><button class="btn" data-a="y">ลบเลย</button><button class="btn alt" data-a="n">ไม่ลบ</button></div>',{y(){wipe=1;try{localStorage.setItem(SAVE,'{}')}catch{}location.reload()},n:menu})}})}
 
@@ -826,16 +877,24 @@ function sheet(title,html,binds={},key=''){const bo=$('body'),sc=bo.dataset.k===
   $('body').onclick=e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const[a,v,w]=b.dataset.a.split(':');sfx('tap');if(a==='x')closeSheet();else binds[a]?.(v,w)}}
 const closeSheet=()=>{$('sheet').hidden=true;save()};$('sheet').onclick=e=>{if(e.target===$('sheet'))closeSheet()};
 const card=(k,n,sm,a,dis)=>`<button class="it" data-a="${a}" ${dis?'disabled':''}><img src="${ICON[k]}" alt="">${n}<small>${sm}</small></button>`;
-function bag(){const raw=RAW.filter(k=>k!=='star'&&S.inv[k]>0),pr=Object.keys(PROD).filter(k=>S.inv[k]>0),fu=Object.keys(FURN).filter(k=>S.furn[k]>0),g=(l,a)=>`<div class="grid">${l.map(k=>card(k,ITEMS[k].n,'มี '+S.inv[k],a+':'+k)).join('')}</div>`;
-  sheet('กระเป๋า',`<h3>สินค้าพร้อมขาย</h3>${pr.length?g(pr,'i'):'<p>ยังไม่มี ไปปรุงที่หม้อหรือโต๊ะประดิษฐ์ในร้าน</p>'}<h3>วัตถุดิบ</h3>${raw.length?g(raw,'i'):'<p>ยังว่างอยู่ ออกไปเก็บรอบเกาะได้เลย</p>'}<h3>ของแต่งร้าน แตะเพื่อวาง</h3>${fu.length?`<div class="grid">${fu.map(k=>card(k,FURN[k].n,'มี '+S.furn[k],'put:'+k)).join('')}</div>`:'<p>ยังไม่มี ซื้อได้ที่ลูมี</p>'}`,
-   {put:k=>{closeSheet();startBuild(k)},i:k=>toast(ITEMS[k].p?`${ITEMS[k].n} มูลค่า ${Math.round(val(k))} เหรียญ`:`ใช้ทำ${Object.keys(PROD).filter(p=>open1(p)&&PROD[p].need[k]).map(p=>PROD[p].n).join(' ')||'สูตรที่ยังไม่ค้นพบ'}`,k)})}
+let bagT='prod';const catOf=l=>Object.keys(CAT).map(c=>[c,l.filter(k=>PROD[k].cat===c)]).filter(([,l])=>l.length);
+const chips=(o,cur,b)=>`<div class="tabs">${Object.entries(o).map(([k,n])=>`<button class="op" data-a="${b}:${k}" aria-pressed="${k===cur}">${n}</button>`).join('')}</div>`;
+const storeBar=()=>`<div class="sto"><span>คลัง ${used()}/${room0()}</span><div><i style="width:${min(100,used()/room0()*100)}%"></i></div><button class="btn alt sm" data-a="big" ${S.coin<storeCost()?'disabled':''}>ขยาย +80 (${storeCost()})</button></div>`;
+const growStore=()=>{const c=storeCost();if(S.coin<c)return;spend(c);S.store++;sfx('ok');toast(`คลังจุได้ ${room0()} ชิ้นแล้ว`)};
+function bag(t=bagT){bagT=t;const pr=Object.keys(PROD).filter(k=>S.inv[k]>0),raw=RAW.filter(k=>has(k)>0),fu=Object.keys(FURN).filter(k=>S.furn[k]>0);let h='';
+  if(t==='prod')h=pr.length?catOf(pr).map(([c,l])=>`<h3>${CAT[c]}</h3><div class="grid">${l.map(k=>card(k,PROD[k].n,`มี ${S.inv[k]} · ${price(k)} เหรียญ`,'i:'+k)).join('')}</div>`).join(''):'<p>ยังไม่มีสินค้า ไปปรุงที่หม้อหรือโต๊ะประดิษฐ์ในร้าน</p>';
+  if(t==='raw')h=raw.length?`<div class="grid">${raw.map(k=>card(k,ITEMS[k].n,'มี '+has(k),'i:'+k)).join('')}</div>`:'<p>ยังว่างอยู่ ออกไปเก็บรอบเกาะได้เลย</p>';
+  if(t==='deco')h=fu.length?`<p>แตะเพื่อวาง</p><div class="grid">${fu.map(k=>card(k,FURN[k].n,'มี '+S.furn[k],'put:'+k)).join('')}</div>`:'<p>ยังไม่มี ซื้อได้ที่ลูมี</p>';
+  sheet('คลังและกระเป๋า',chips({prod:'สินค้า',raw:'วัตถุดิบ',deco:'ของแต่ง'},t,'t')+(t==='deco'?'':storeBar())+h,{t:bag,i:item,big(){growStore();bag()},put:k=>{closeSheet();startBuild(k)}},t)}
+function item(k){const p=PROD[k],n=has(k);if(!n&&!shelf(k))return bag();const use=p?'':Object.keys(PROD).filter(x=>open1(x)&&PROD[x].need[k]).map(x=>PROD[x].n).join(' ');
+  sheet(ITEMS[k].n,`<div class="rc"><img src="${ICON[k]}" alt=""><div><b>${p?CAT[p.cat]:ITEMS[k].rare?'วัตถุดิบหายาก':'วัตถุดิบ'}</b><small>ในคลัง ${n}${p?` · บนชั้น ${shelf(k)} · ขายไปแล้ว ${S.pop[k]||0}`:''}</small><small>${p?`มูลค่าตลาดวันนี้ ${Math.round(val(k))} เหรียญ`:use?'ใช้ทำ '+use:'ใช้กับสูตรที่ยังไม่ค้นพบ'}</small></div>${p?priceRow(k):''}</div><div class="acts"><button class="btn alt" data-a="back">กลับ</button>${k==='star'?'':`<button class="btn alt" data-a="rm:1" ${n?'':'disabled'}>ทิ้ง 1</button><button class="btn alt" data-a="rm:5" ${n>=5?'':'disabled'}>ทิ้ง 5</button>`}</div>`,{back:()=>bag(),rm(q){S.inv[k]=max(0,S.inv[k]-q);toast(`ทิ้ง${ITEMS[k].n} ${q} ชิ้น`);item(k)},...priceB(()=>item(k))})}
 const SUP={herb:6,shroom:7,crystal:16,shell:12,dew:20,star:18,moon:12,berry:24};
 function shop(){sheet('คลังวัตถุดิบของลูมี',`<p>คุณมี ${S.coin} เหรียญ</p><h3>วัตถุดิบ</h3><div class="grid">${Object.entries(SUP).map(([k,p])=>card(k,ITEMS[k].n,`${p} เหรียญ · มี ${has(k)}`,'raw:'+k,S.coin<p)).join('')}</div><h3>ของแต่งร้าน วางในร้านแล้วลูกค้าพอใจขึ้น</h3><div class="grid">${Object.entries(FURN).map(([k,f])=>card(k,f.n,`${f.p} เหรียญ · น่าเข้า +${f.v}`,'buy:'+k,S.coin<f.p)).join('')}</div>`,
-   {raw(k){if(S.coin<SUP[k])return;spend(SUP[k],'buy');give(k);shop()},buy(k){if(S.coin<FURN[k].p)return;spend(FURN[k].p);S.furn[k]=(S.furn[k]||0)+1;sfx('get');toast(`ได้${FURN[k].n}`,k);shop()}})}
+   {raw(k){if(S.coin<SUP[k]||k!=='star'&&!fits())return;spend(SUP[k],'buy');give(k);shop()},buy(k){if(S.coin<FURN[k].p)return;spend(FURN[k].p);S.furn[k]=(S.furn[k]||0)+1;sfx('get');toast(`ได้${FURN[k].n}`,k);shop()}})}
 const hint={lumi:'love',pang:'cookie',kram:'water'};
 function talk(n){let r=S.req[n.id];if(!r||!PROD[r.it])r=newReq(n);const h=S.heart[n.id]||0,ok=has(r.it)>=r.q,k=hint[n.id];
   sheet(n.n,`<p>${n.hi[floor(Math.random()*3)]}</p><p>อยากสั่ง<b>${ITEMS[r.it].n}</b> ${r.q} ชิ้น (มีในกระเป๋า ${has(r.it)}) จ่าย ${r.pay} เหรียญ</p><div class="acts"><button class="btn" data-a="give" ${ok?'':'disabled'}>ส่งของ</button>${n.id==='lumi'?'<button class="btn alt" data-a="shop">ซื้อวัตถุดิบ</button>':''}</div><h3>มิตรภาพระดับ ${h}${h<2?' · ถึงระดับ 2 จะสอนสูตรลับ':` · สอนสูตร${PROD[k].n}แล้ว`}</h3>`,
-   {shop,give(){if(has(r.it)<r.q)return;take(r.it,r.q);S.heart[n.id]=h+1;S.done++;S.rep+=2;S.today.sales+=r.pay;S.today.n+=r.q;newReq(n);closeSheet();give('coin',r.pay);sfx('ok');me.cheer=n.p.cheer=1.2;toast(`${n.n}ดีใจมาก ชื่อเสียง +2`);checkRecipes()}})}
+   {shop,give(){if(has(r.it)<r.q)return;take(r.it,r.q);S.heart[n.id]=h+1;S.done++;S.rep+=2;sale(Array(r.q).fill(r.it),r.pay);newReq(n);closeSheet();toast(`เหรียญ +${r.pay}`,'coin');sfx('ok');me.cheer=n.p.cheer=1.2;toast(`${n.n}ดีใจมาก ชื่อเสียง +2`);checkRecipes()}})}
 function seeds(i){sheet('เลือกเมล็ดพันธุ์',`<div class="grid">${CROPS.map(k=>card(k,ITEMS[k].n,`${ITEMS[k].seed} เหรียญ · ${ITEMS[k].t} วิ`,'s:'+k,S.coin<ITEMS[k].seed)).join('')}</div>`,{s(k){spend(ITEMS[k].seed,'buy');S.plots[i]={c:k,w:0};hud();drawPlot(i);closeSheet();sfx('ok');toast('ปลูกแล้ว รดน้ำต่อได้เลย',k)}})}
 function startBuild(k){stopBuild();ghost.k=k;ghost.g=make(FURN[k].f);scene.add(ghost.g);$('build').hidden=false;$('act').hidden=$('jump').hidden=true}
 function stopBuild(){if(ghost.g)scene.remove(ghost.g);ghost.g=ghost.k=null;$('build').hidden=true;$('jump').hidden=false}
@@ -846,7 +905,7 @@ $('b-bag').onclick=()=>{sfx('tap');if(!F&&!BR)bag()};$('b-shop').onclick=$('stat
 /* ---------- ตกปลา ---------- */
 let F=null;
 function fishing(){if(F){if(F.st==='play'){const ok=abs(F.m-F.z)<F.w/2+.015;if(ok){const r=Math.random(),k=r<.14+S.lv*.02?'f3':r<.45?'f2':'f1';give(k);sfx('ok');me.cheer=1.1}else{sfx('no');toast('หลุดไปแล้ว ลองใหม่นะ')}endFish()}else{endFish()}return}
-  F={st:'wait',t:1.4+Math.random()*2.2,m:0};P.ry=PI/2;me.rig.add(rod);bob.visible=true;bob.position.set(20,-.28,15.2);$('fish').hidden=false;$('bar').hidden=true;$('fmsg').textContent='รอปลากินเบ็ด…';note(300,0,.3,.06)}
+  if(!fits())return;F={st:'wait',t:1.4+Math.random()*2.2,m:0};P.ry=PI/2;me.rig.add(rod);bob.visible=true;bob.position.set(20,-.28,15.2);$('fish').hidden=false;$('bar').hidden=true;$('fmsg').textContent='รอปลากินเบ็ด…';note(300,0,.3,.06)}
 function endFish(){F=null;me.rig.remove(rod);bob.visible=false;$('fish').hidden=true}
 function tickFish(dt){F.t-=dt;if(F.st==='wait'&&F.t<0){F.st='play';F.t=7;F.w=.24;F.z=.25+Math.random()*.5;F.s=0;$('bar').hidden=false;$('zone').style.cssText=`left:${(F.z-F.w/2)*100}%;width:${F.w*100}%`;$('fmsg').textContent='กดตอนเข็มอยู่ในแถบเขียว';sfx('get')}
   if(F.st==='play'){F.s+=dt;F.m=.5-.5*cos(F.s*2.5);$('mark').style.left=F.m*100+'%';bob.position.y=-.36+sin(U.t.value*16)*.07;if(F.t<0){toast('ปลาว่ายหนีไปแล้ว');endFish()}}else bob.position.y=-.28+sin(U.t.value*2.5)*.03}
@@ -857,13 +916,13 @@ function offer(){const n=NEED[S.lv];if(S.lv>=5){sheet('ต้นดารา','<
 const ACTS=[];
 NPC.forEach(n=>ACTS.push({x:n.x,z:n.z,r:2,l:()=>'คุยกับ'+n.n,f:()=>talk(n)}));
 ACTS.push({x:0,z:TREE.z+4.3,r:2.6,l:()=>'ต้นดารา',f:offer},{x:DOOR.x,z:DOOR.z,r:1.6,l:()=>'เข้าร้าน',f:()=>door(1)},{x:16.4,z:15,r:1.7,l:()=>F?(F.st==='play'?'ดึง!':'เก็บเบ็ด'):'ตกปลา',f:fishing});
-PLOTS.forEach((p,i)=>ACTS.push({x:p.x,z:p.z,r:1.9,l(){const s=plotState(i),q=S.plots[i];return s==='grow'?`อีก ${Math.ceil(ITEMS[q.c].t-(Date.now()-q.w)/1000)} วิ`:{empty:'ปลูก',dry:'รดน้ำ',ripe:'เก็บเกี่ยว'}[s]},f(){const s=plotState(i);if(s==='empty')seeds(i);if(s==='dry'){S.plots[i].w=Date.now();drawPlot(i);sfx('get');splash(p.x,p.z);S.sown++}if(s==='ripe'){const c=S.plots[i].c;S.plots[i]=null;drawPlot(i);give(c,2);sfx('ok');me.cheer=.8;save()}}}));
+PLOTS.forEach((p,i)=>ACTS.push({x:p.x,z:p.z,r:1.9,l(){const s=plotState(i),q=S.plots[i];return s==='grow'?`อีก ${Math.ceil(ITEMS[q.c].t-(Date.now()-q.w)/1000)} วิ`:{empty:'ปลูก',dry:'รดน้ำ',ripe:'เก็บเกี่ยว'}[s]},f(){const s=plotState(i);if(s==='empty')seeds(i);if(s==='dry'){S.plots[i].w=Date.now();drawPlot(i);sfx('get');splash(p.x,p.z);S.sown++}if(s==='ripe'){if(!fits(2))return;const c=S.plots[i].c;S.plots[i]=null;drawPlot(i);give(c,2);sfx('ok');me.cheer=.8;save()}}}));
 ACTS.push({x:IX,z:4.7,r:1.1,in:1,l:()=>'ออกไปข้างนอก',f:()=>door(0)},{x:IX-1.6,z:4.5,r:1.5,in:1,l:()=>S.open?'ปิดร้าน':'เปิดร้าน',f:toggleOpen},
- {x:IX+3.3,z:1.5,r:2.1,in:1,ck:1,l:()=>Q[0]?.ready?'คิดเงิน':'สมุดร้าน',f:()=>{if(!checkout(true))manage()}},{x:IX+3.6,z:-3.3,r:2.1,in:1,l:()=>'ปรุงยา',f:()=>craftSheet('pot')},
+ {x:IX+3.3,z:1.5,r:2.1,in:1,ck:1,l:()=>Q[0]?.ready?'คิดเงิน '+total(Q[0]):'สมุดร้าน',f:()=>{if(!checkout(true))manage()}},{x:IX+3.6,z:-3.3,r:2.1,in:1,l:()=>'ปรุงยา',f:()=>craftSheet('pot')},
  {x:IX+4.5,z:-.9,r:1.7,in:1,l:()=>'ประดิษฐ์',f:()=>craftSheet('bench')},{x:IX+4,z:4,r:1.5,in:1,l:()=>'เข้านอน',f:bed});
 let now=null;
 function findAct(){let b=null,bd=9;for(const a of inside?ACTS.concat(SACTS):ACTS){if(!!a.in!==inside)continue;const ck=a.ck&&Q[0]?.ready,d=hypot(P.x-a.x,P.z-a.z)*(ck?.45:1);if(d<(ck?1.2:a.r)&&d<bd){b=a;bd=d}}
-  if(!inside)for(const m of shrooms){const d=hypot(P.x-m.x,P.z-m.z);if(d<1.4&&d<bd){bd=d;b={l:()=>'เก็บ'+ITEMS[m.k].n,f(){if(!shrooms.includes(m))return;scene.remove(m.m);shrooms.splice(shrooms.indexOf(m),1);give(m.k);sfx('get');if(ITEMS[m.k].rare){S.found[m.k]=(S.found[m.k]||0)+1;sfx('big');me.cheer=1.5;checkRecipes();save()}}}}}
+  const fixed=!!b;if(!inside)for(const m of shrooms){if(fixed&&!ITEMS[m.k].rare)continue;const d=hypot(P.x-m.x,P.z-m.z);if(d<1.4&&d<bd){bd=d;b={l:()=>'เก็บ'+ITEMS[m.k].n,f(){if(!shrooms.includes(m)||!ITEMS[m.k].rare&&!fits())return;scene.remove(m.m);shrooms.splice(shrooms.indexOf(m),1);give(m.k);sfx('get');if(ITEMS[m.k].rare){S.found[m.k]=(S.found[m.k]||0)+1;sfx('big');me.cheer=1.5;checkRecipes();save()}}}}}
   if(!b)for(const q of placed)if(hypot(P.x-q.o.x,P.z-q.o.z)<1.5)b={l:()=>'เก็บ'+FURN[q.o.k].n,f(){if(!placed.includes(q))return;unplace(q);toast('เก็บใส่กระเป๋าแล้ว',q.o.k);save()}};
   if(BR)b={l:()=>PROD[BR.k].st==='pot'?'คน!':'ลงมือ!',f:stir};
   if(F)b=ACTS[5];now=b;const el=$('act');el.hidden=!b||!!ghost.k;if(b){const t=b.l();if(el.textContent!==t)el.textContent=t}}
@@ -915,7 +974,7 @@ function update(dt){
   if(sp){const a=atan2(mx,mz)+yaw;let d=a-P.ry;d=atan2(sin(d),cos(d));P.ry+=d*min(1,dt*11);let nx=P.x+sin(a)*P.sp*dt,nz=P.z+cos(a)*P.sp*dt;[nx,nz]=collide(nx,nz);if(walk(nx,nz)){P.x=nx;P.z=nz}else if(walk(nx,P.z))P.x=nx;else if(walk(P.x,nz))P.z=nz}
   const gy=onDock(P.x,P.z)?.21:H(P.x,P.z)+.03;if(P.air){P.vy-=17*dt;P.y+=P.vy*dt;if(P.y<=gy){P.y=gy;P.air=false;P.vy=0}}else P.y=lerp(P.y,gy,min(1,dt*16));
   me.g.position.set(P.x,P.y,P.z);me.g.rotation.y=P.ry;animate(me,dt,P.sp,P.air,!!F);
-  if(playing){if(S.time>=T1&&!S.today.closed)closeDay();if(S.today.closed&&S.time>=T0&&S.time<T1)newDay()}tickFolk(dt);tickStaff(dt);if(inside||BR)tickBrew(dt);
+  if(playing){if((S.time>=T1||S.time<T0)&&!S.today.closed){if(S.open){S.open=0;if(RES.some(r=>r.in))toast('ถึงเวลาปิดร้าน รอลูกค้าคนสุดท้ายจ่ายเงิน')}if(!RES.some(r=>r.in&&r.st!=='out')||S.time>T1+.07||S.time<T0)closeDay()}if(S.today.closed&&S.time>=T0&&S.time<T1)newDay()}tickFolk(dt);tickStaff(dt);if(inside||BR)tickBrew(dt);
   for(const n of NPC){if(inside)break;const d=hypot(P.x-n.x,P.z-n.z);let w=d<5?atan2(P.x-n.x,P.z-n.z):atan2(-n.x,-n.z)+sin(t*.3+n.x)*.5,q=w-n.ry;n.ry+=atan2(sin(q),cos(q))*min(1,dt*4);n.p.g.rotation.y=n.ry;animate(n.p,dt,0,false)}
   tv.set(P.x+cos(P.ry)*.85-sin(P.ry)*.4,P.y+1.45+sin(t*2.4)*.13,P.z-sin(P.ry)*.85-cos(P.ry)*.4);pet.position.lerp(tv,min(1,dt*3.2));pet.rotation.y=P.ry+sin(t)*.3;
   for(let i=shards.length-1;i>=0;i--){const s=shards[i];s.m.rotation.y=t*1.8+s.x;const d=hypot(P.x-s.x,P.z-s.z);s.m.position.y=H(s.x,s.z)+.75+sin(t*2.5+s.x)*.12;if(playing&&d<1.15){scene.remove(s.m);shards.splice(i,1);give('star');sfx('get')}}
@@ -946,8 +1005,8 @@ opts('m-style','style',[['bob','บ๊อบ'],['twin','แกละ'],['short',
 function play(){audio();playing=true;P.ry=PI/2;$('title').hidden=true;$('hud').hidden=false;yaw=.9;pit=.3;cp.copy(cam.position);if(P.x>200){yaw=0;pit=.55}hud();sfx('big');checkRecipes();save()}
 $('go').onclick=play;addEventListener('pagehide',save);
 function start(d){if(d?.S)load(d.S);dress();S.placed.forEach(addPlaced);buildRoom();drawExt();drawStaff();for(const k in FOR)if(k!=='dew')for(let i=0;i<FOR[k][0];i++)addFor(k);addFor('shroom',[-9.6,5.6]);addFor('herb',[-8.2,-.6]);if(S.shop>1)spawnRare();PLOTS.forEach((_,i)=>drawPlot(i));P.ry=.2;if(d?.S&&d.pos){[P.x,P.z]=d.pos}setRoom(P.x>200);P.y=H(P.x,P.z);update(.001);R.shadowMap.needsUpdate=true;R.render(scene,cam);requestAnimationFrame(t=>{last=t;loop(t)});$('title').hidden=false;if(d?.S)play();$('load').style.opacity=0;setTimeout(()=>$('load').remove(),520)}
-window.MY={scene,S,P,R,Q,RES,IX,forage:()=>shrooms.map(s=>s.k),step:n=>{for(let i=0;i<n*20;i++)update(.05)},act:doAct,now:()=>now?.l(),F:()=>F,cam:(a,b,c)=>{yaw=a;pit=b;dist=c}};
-window.claude?.hot?.snapshot?.(()=>({S,pos:[P.x,P.z]}));
+window.MY={snap,total,used,scene,S,P,R,Q,RES,IX,forage:()=>shrooms.map(s=>s.k),step:n=>{for(let i=0;i<n*20;i++)update(.05)},act:doAct,now:()=>now?.l(),F:()=>F,cam:(a,b,c)=>{yaw=a;pit=b;dist=c}};
+window.claude?.hot?.snapshot?.(()=>({S:snap(),pos:[P.x,P.z]}));
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 </script>
 </body>
